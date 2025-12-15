@@ -1,0 +1,258 @@
+import 'dart:convert';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter_absensi_app/core/constants/variables.dart';
+import 'package:flutter_absensi_app/data/datasources/auth_local_datasource.dart';
+import 'package:flutter_absensi_app/data/models/request/checkinout_request_model.dart';
+import 'package:flutter_absensi_app/data/models/response/attendance_response_model.dart';
+import 'package:flutter_absensi_app/data/models/response/checkinout_response_model.dart';
+import 'package:flutter_absensi_app/data/models/response/company_response_model.dart';
+import 'package:flutter_absensi_app/data/models/response/leave_validation_error_model.dart';
+import 'package:flutter_absensi_app/data/models/response/leave_status_response_model.dart';
+import 'package:http/http.dart' as http;
+
+class AttendanceRemoteDatasource {
+  Future<Either<String, CompanyResponseModel>> getCompanyProfile() async {
+    final authData = await AuthLocalDatasource().getAuthData();
+    final url = Uri.parse('${Variables.baseUrl}/api/company');
+    final response = await http.get(
+      url,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${authData?.token}',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return Right(CompanyResponseModel.fromJson(response.body));
+    } else {
+      return const Left('Failed to get company profile');
+    }
+  }
+
+  Future<Either<String, (bool, bool)>> isCheckedin() async {
+    final authData = await AuthLocalDatasource().getAuthData();
+    final url = Uri.parse('${Variables.baseUrl}/api/is-checkin');
+    final response = await http.get(
+      url,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${authData?.token}',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final responseData = jsonDecode(response.body);
+      return Right((
+        responseData['checkedin'] as bool,
+        responseData['checkedout'] as bool
+      ));
+    } else {
+      return const Left('Failed to get checkedin status');
+    }
+  }
+
+  Future<Either<String, CheckInOutResponseModel>> checkin(
+      CheckInOutRequestModel data) async {
+    try {
+      final authData = await AuthLocalDatasource().getAuthData();
+      final url = Uri.parse('${Variables.baseUrl}/api/checkin');
+      final response = await http.post(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${authData?.token}',
+        },
+        body: data.toJson(),
+      );
+
+      if (response.statusCode == 200) {
+        return Right(CheckInOutResponseModel.fromJson(response.body));
+      } else if (response.statusCode == 422) {
+        // Handle leave validation error
+        try {
+          final errorBody = jsonDecode(response.body) as Map<String, dynamic>;
+          final errorMessage = errorBody['message']?.toString() ??
+              'Anda tidak dapat check-in saat sedang cuti';
+
+          // Check if leave_info exists in response
+          if (errorBody.containsKey('leave_info') &&
+              errorBody['leave_info'] != null) {
+            final leaveError = LeaveValidationErrorModel.fromMap(errorBody);
+            final leaveInfo = leaveError.leaveInfo;
+
+            if (leaveInfo != null) {
+              // Format detailed error message
+              final detailedMessage = '$errorMessage\n\n'
+                  'Jenis: ${leaveInfo.leaveType ?? "-"}\n'
+                  'Periode: ${leaveInfo.startDate ?? "-"} s/d ${leaveInfo.endDate ?? "-"}\n'
+                  'Alasan: ${leaveInfo.reason ?? "-"}';
+              return Left(detailedMessage);
+            }
+          }
+
+          return Left(errorMessage);
+        } catch (e) {
+          return const Left('Anda tidak dapat check-in saat sedang cuti');
+        }
+      } else {
+        try {
+          final errorBody = jsonDecode(response.body) as Map<String, dynamic>;
+          final errorMessage =
+              errorBody['message']?.toString() ?? 'Failed to checkin';
+          return Left(errorMessage);
+        } catch (e) {
+          return const Left('Failed to checkin');
+        }
+      }
+    } catch (e) {
+      return Left('Network error: ${e.toString()}');
+    }
+  }
+
+  Future<Either<String, CheckInOutResponseModel>> checkout(
+      CheckInOutRequestModel data) async {
+    try {
+      final authData = await AuthLocalDatasource().getAuthData();
+      final url = Uri.parse('${Variables.baseUrl}/api/checkout');
+
+      final response = await http.post(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${authData?.token}',
+        },
+        body: data.toJson(),
+      );
+
+      if (response.statusCode == 200) {
+        try {
+          final responseModel = CheckInOutResponseModel.fromJson(response.body);
+          return Right(responseModel);
+        } catch (parseError) {
+          return const Left('Failed to parse checkout response');
+        }
+      } else if (response.statusCode == 422) {
+        // Handle leave validation error
+        try {
+          final errorBody = jsonDecode(response.body) as Map<String, dynamic>;
+          final errorMessage = errorBody['message']?.toString() ??
+              'Anda tidak dapat check-out saat sedang cuti';
+
+          // Check if leave_info exists in response
+          if (errorBody.containsKey('leave_info') &&
+              errorBody['leave_info'] != null) {
+            final leaveError = LeaveValidationErrorModel.fromMap(errorBody);
+            final leaveInfo = leaveError.leaveInfo;
+
+            if (leaveInfo != null) {
+              // Format detailed error message
+              final detailedMessage = '$errorMessage\n\n'
+                  'Jenis: ${leaveInfo.leaveType ?? "-"}\n'
+                  'Periode: ${leaveInfo.startDate ?? "-"} s/d ${leaveInfo.endDate ?? "-"}\n'
+                  'Alasan: ${leaveInfo.reason ?? "-"}';
+              return Left(detailedMessage);
+            }
+          }
+
+          return Left(errorMessage);
+        } catch (e) {
+          return const Left('Anda tidak dapat check-out saat sedang cuti');
+        }
+      } else {
+        try {
+          final errorBody = jsonDecode(response.body) as Map<String, dynamic>;
+          final errorMessage =
+              errorBody['message']?.toString() ?? 'Failed to checkout';
+          return Left(errorMessage);
+        } catch (e) {
+          return const Left('Failed to checkout');
+        }
+      }
+    } catch (e) {
+      return Left('Network error: ${e.toString()}');
+    }
+  }
+
+  Future<Either<String, AttendanceResponseModel>> getAttendance(
+      String date) async {
+    final authData = await AuthLocalDatasource().getAuthData();
+    final url =
+        Uri.parse('${Variables.baseUrl}/api/api-attendances?date=$date');
+    final response = await http.get(
+      url,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${authData?.token}',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return Right(AttendanceResponseModel.fromJson(response.body));
+    } else {
+      return const Left('Failed to get attendance');
+    }
+  }
+
+  Future<Either<String, AttendanceResponseModel>> getAllAttendances() async {
+    final authData = await AuthLocalDatasource().getAuthData();
+    final url = Uri.parse('${Variables.baseUrl}/api/api-attendances');
+    final response = await http.get(
+      url,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${authData?.token}',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return Right(AttendanceResponseModel.fromJson(response.body));
+    } else {
+      try {
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        return Left(
+            decoded['message']?.toString() ?? 'Failed to get attendances');
+      } catch (_) {
+        return const Left('Failed to get attendances');
+      }
+    }
+  }
+
+  /// Check if user is currently on approved leave
+  /// Returns LeaveStatusResponseModel with on_leave status and leave_info if on leave
+  Future<Either<String, LeaveStatusResponseModel>> checkLeaveStatus() async {
+    try {
+      final authData = await AuthLocalDatasource().getAuthData();
+      final url = Uri.parse('${Variables.baseUrl}/api/leave-status');
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${authData?.token}',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        return Right(LeaveStatusResponseModel.fromJson(response.body));
+      } else {
+        try {
+          final errorBody = jsonDecode(response.body) as Map<String, dynamic>;
+          final errorMessage = errorBody['message']?.toString() ??
+              'Failed to check leave status';
+          return Left(errorMessage);
+        } catch (e) {
+          return const Left('Failed to check leave status');
+        }
+      }
+    } catch (e) {
+      return Left('Network error: ${e.toString()}');
+    }
+  }
+}
