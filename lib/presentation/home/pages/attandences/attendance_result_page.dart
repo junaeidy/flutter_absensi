@@ -207,23 +207,6 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
     );
   }
 
-  String _getAttendanceTypeName() {
-    switch (widget.attendanceType.toLowerCase()) {
-      case 'face':
-      case 'face_recognition_only':
-        return 'Face Recognition';
-      case 'qr':
-      case 'qr_code_only':
-        return 'QR Code';
-      case 'location_based_only':
-        return 'Location Based';
-      case 'hybrid':
-        return 'Hybrid';
-      default:
-        return 'Manual';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocListener<GetCompanyBloc, GetCompanyState>(
@@ -239,90 +222,43 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
         );
       },
       child: Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.4, 1.0],
-              colors: [
-                Color(0xFF1e3c72),
-                Color(0xFF2a5298),
-                Colors.white,
-              ],
+        backgroundColor: AppColors.surface,
+        appBar: AppBar(
+          backgroundColor: AppColors.white,
+          elevation: 0,
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_rounded,
+              color: AppColors.textPrimary,
+              size: 20,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: Text(
+            widget.isCheckin ? 'Check In' : 'Check Out',
+            style: GoogleFonts.inter(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
-          child: SafeArea(
+          centerTitle: true,
+        ),
+        body: SafeArea(
+          child: SingleChildScrollView(
             child: Column(
               children: [
-                _buildHeader(),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        const SpaceHeight(10),
-                        _buildResultCard(),
-                        const SpaceHeight(24),
-                        _buildLocationInfo(),
-                        const SpaceHeight(24),
-                        _buildActionButtons(),
-                        const SpaceHeight(40),
-                      ],
-                    ),
-                  ),
-                ),
+                const SpaceHeight(20),
+                _buildResultCard(),
+                const SpaceHeight(16),
+                _buildLocationInfo(),
+                const SpaceHeight(16),
+                _buildActionButtons(),
+                const SpaceHeight(40),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SpaceWidth(16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.isCheckin ? 'Check In' : 'Check Out',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  _getAttendanceTypeName(),
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withValues(alpha: 0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -335,49 +271,37 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
           child: FadeTransition(
             opacity: _fadeAnimation,
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.all(32),
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.divider,
+                  width: 1,
+                ),
               ),
               child: Column(
                 children: [
                   // Icon
                   Container(
-                    width: 100,
-                    height: 100,
+                    width: 80,
+                    height: 80,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: isWithinRadius
-                            ? [Colors.green.shade400, Colors.green.shade600]
-                            : [Colors.orange.shade400, Colors.orange.shade600],
-                      ),
+                      color: (isWithinRadius
+                              ? AppColors.success
+                              : AppColors.warning)
+                          .withValues(alpha: 0.1),
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: (isWithinRadius
-                                  ? Colors.green.shade300
-                                  : Colors.orange.shade300)
-                              .withValues(alpha: 0.4),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
                     ),
                     child: Icon(
                       isWithinRadius
                           ? Icons.location_on_rounded
                           : Icons.location_off_rounded,
-                      size: 50,
-                      color: Colors.white,
+                      size: 40,
+                      color: isWithinRadius
+                          ? AppColors.success
+                          : AppColors.warning,
                     ),
                   ),
                   const SpaceHeight(24),
@@ -385,25 +309,25 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                   // Title
                   Text(
                     isWithinRadius
-                        ? 'Lokasi Terverifikasi!'
+                        ? 'Lokasi Terverifikasi'
                         : 'Lokasi Tidak Valid',
-                    style: GoogleFonts.poppins(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1e3c72),
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SpaceHeight(8),
+                  const SpaceHeight(4),
 
                   // Subtitle
                   Text(
                     isWithinRadius
                         ? 'Anda berada di area yang valid'
                         : 'Anda berada di luar area yang ditentukan',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: Colors.grey[600],
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -415,10 +339,10 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                       padding: const EdgeInsets.all(12),
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.primary.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: Colors.blue.shade200,
+                          color: AppColors.divider,
                           width: 1,
                         ),
                       ),
@@ -427,16 +351,16 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                         children: [
                           Icon(
                             Icons.straighten_rounded,
-                            color: Colors.blue.shade700,
-                            size: 20,
+                            color: AppColors.primary,
+                            size: 18,
                           ),
                           const SpaceWidth(8),
                           Text(
                             'Jarak: ${distance.toStringAsFixed(2)} km',
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue.shade800,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SpaceWidth(4),
@@ -447,10 +371,10 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                                       0.0;
                               return Text(
                                 '/ ${radiusKm.toStringAsFixed(2)} km',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 12,
+                                style: GoogleFonts.inter(
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w500,
-                                  color: Colors.blue.shade600,
+                                  color: AppColors.textSecondary,
                                 ),
                               );
                             },
@@ -462,16 +386,15 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
 
                   // Info box
                   Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isWithinRadius
-                          ? Colors.green.shade50
-                          : Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(12),
+                      color: (isWithinRadius
+                              ? AppColors.success
+                              : AppColors.warning)
+                          .withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: isWithinRadius
-                            ? Colors.green.shade200
-                            : Colors.orange.shade200,
+                        color: AppColors.divider,
                         width: 1,
                       ),
                     ),
@@ -482,9 +405,9 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                               ? Icons.check_circle_outline_rounded
                               : Icons.info_outline_rounded,
                           color: isWithinRadius
-                              ? Colors.green.shade700
-                              : Colors.orange.shade700,
-                          size: 24,
+                              ? AppColors.success
+                              : AppColors.warning,
+                          size: 20,
                         ),
                         const SpaceWidth(12),
                         Expanded(
@@ -492,12 +415,10 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                             isWithinRadius
                                 ? 'Lokasi Anda sesuai dengan area kantor'
                                 : 'Pastikan Anda berada di area kantor',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
                               fontWeight: FontWeight.w500,
-                              color: isWithinRadius
-                                  ? Colors.green.shade800
-                                  : Colors.orange.shade800,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -516,36 +437,33 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
   Widget _buildLocationInfo() {
     if (isLoadingLocation) {
       return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        padding: const EdgeInsets.all(20),
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: AppColors.divider,
+            width: 1,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(
-              width: 20,
-              height: 20,
+            SizedBox(
+              width: 18,
+              height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1e3c72)),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
               ),
             ),
             const SpaceWidth(12),
             Text(
               'Mendapatkan lokasi...',
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.grey[700],
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                color: AppColors.textSecondary,
               ),
             ),
           ],
@@ -555,41 +473,38 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
 
     if (locationError != null) {
       return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        padding: const EdgeInsets.all(20),
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: AppColors.divider,
+            width: 1,
+          ),
         ),
         child: Column(
           children: [
             Icon(
               Icons.location_off_rounded,
-              color: Colors.red.shade400,
-              size: 40,
+              color: AppColors.error,
+              size: 32,
             ),
             const SpaceHeight(12),
             Text(
               'Gagal mendapatkan lokasi',
-              style: GoogleFonts.poppins(
-                fontSize: 16,
+              style: GoogleFonts.inter(
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Colors.red.shade700,
+                color: AppColors.textPrimary,
               ),
             ),
             const SpaceHeight(8),
             Text(
               locationError!,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.inter(
                 fontSize: 12,
-                color: Colors.grey[600],
+                color: AppColors.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),
@@ -599,18 +514,19 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
               child: ElevatedButton.icon(
                 onPressed: getCurrentPosition,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1e3c72),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
+                  elevation: 0,
                 ),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const Icon(Icons.refresh_rounded, size: 16),
                 label: Text(
                   'Coba Lagi',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -622,18 +538,15 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColors.divider,
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -641,24 +554,24 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1e3c72).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.my_location_rounded,
-                  color: Color(0xFF1e3c72),
-                  size: 20,
+                  color: AppColors.primary,
+                  size: 18,
                 ),
               ),
               const SpaceWidth(12),
               Text(
                 'Koordinat Lokasi',
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
+                style: GoogleFonts.inter(
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1e3c72),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -689,24 +602,24 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
       children: [
         Icon(
           icon,
-          size: 16,
-          color: Colors.grey[600],
+          size: 14,
+          color: AppColors.textSecondary,
         ),
         const SpaceWidth(8),
         Text(
           '$label: ',
-          style: GoogleFonts.poppins(
-            fontSize: 13,
-            color: Colors.grey[600],
+          style: GoogleFonts.inter(
+            fontSize: 12,
+            color: AppColors.textSecondary,
           ),
         ),
         Expanded(
           child: Text(
             value,
-            style: GoogleFonts.poppins(
-              fontSize: 13,
+            style: GoogleFonts.inter(
+              fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1e3c72),
+              color: AppColors.textPrimary,
             ),
           ),
         ),
@@ -716,7 +629,7 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
 
   Widget _buildActionButtons() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         children: [
           // Main action button (Checkin or Checkout)
@@ -727,12 +640,12 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
           // Warning message if outside radius
           if (!isWithinRadius && !isLoadingLocation && locationError == null)
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(16),
+                color: AppColors.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: Colors.red.shade200,
+                  color: AppColors.divider,
                   width: 1,
                 ),
               ),
@@ -740,17 +653,17 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                 children: [
                   Icon(
                     Icons.error_outline_rounded,
-                    color: Colors.red.shade700,
-                    size: 24,
+                    color: AppColors.error,
+                    size: 20,
                   ),
                   const SpaceWidth(12),
                   Expanded(
                     child: Text(
                       'Anda berada di luar radius yang ditentukan. Check-in/Check-out tidak dapat dilanjutkan.',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: Colors.red.shade800,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ),
@@ -965,9 +878,9 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
               SnackBar(
                 content: Text(
                   message,
-                  style: GoogleFonts.poppins(),
+                  style: GoogleFonts.inter(),
                 ),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.error,
               ),
             );
           },
@@ -991,7 +904,7 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
 
         return SizedBox(
           width: double.infinity,
-          height: 56,
+          height: 48,
           child: ElevatedButton(
             onPressed: isLoading
                 ? null
@@ -1009,53 +922,44 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                     );
                   },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
+              backgroundColor: AppColors.success,
+              foregroundColor: AppColors.white,
+              disabledBackgroundColor: AppColors.grey.withValues(alpha: 0.3),
               padding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
+              elevation: 0,
             ),
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.green.shade500, Colors.green.shade700],
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Container(
-                alignment: Alignment.center,
-                child: isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.login_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                          const SpaceWidth(8),
-                          Text(
-                            'Lanjutkan Check-In',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(AppColors.white),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.login_rounded,
+                        color: AppColors.white,
+                        size: 20,
                       ),
-              ),
-            ),
+                      const SpaceWidth(8),
+                      Text(
+                        'Lanjutkan Check-In',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         );
       },
@@ -1076,9 +980,9 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                   SnackBar(
                     content: Text(
                       'Timeout: Checkout memakan waktu terlalu lama. Silakan coba lagi.',
-                      style: GoogleFonts.poppins(),
+                      style: GoogleFonts.inter(),
                     ),
-                    backgroundColor: Colors.orange,
+                    backgroundColor: AppColors.warning,
                     duration: const Duration(seconds: 5),
                   ),
                 );
@@ -1091,9 +995,9 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
               SnackBar(
                 content: Text(
                   message,
-                  style: GoogleFonts.poppins(),
+                  style: GoogleFonts.inter(),
                 ),
-                backgroundColor: Colors.red,
+                backgroundColor: AppColors.error,
               ),
             );
           },
@@ -1118,7 +1022,7 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
 
         return SizedBox(
           width: double.infinity,
-          height: 56,
+          height: 48,
           child: ElevatedButton(
             onPressed: isLoading
                 ? null
@@ -1136,53 +1040,44 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
                     );
                   },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              shadowColor: Colors.transparent,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+              disabledBackgroundColor: AppColors.grey.withValues(alpha: 0.3),
               padding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
+              elevation: 0,
             ),
-            child: Ink(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.blue.shade500, Colors.blue.shade700],
-                ),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Container(
-                alignment: Alignment.center,
-                child: isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.logout_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                          const SpaceWidth(8),
-                          Text(
-                            'Lanjutkan Check-Out',
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(AppColors.white),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.white,
+                        size: 20,
                       ),
-              ),
-            ),
+                      const SpaceWidth(8),
+                      Text(
+                        'Lanjutkan Check-Out',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         );
       },
@@ -1195,18 +1090,18 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
       child: OutlinedButton.icon(
         onPressed: getCurrentPosition,
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF1e3c72),
-          side: const BorderSide(color: Color(0xFF1e3c72), width: 2),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          foregroundColor: AppColors.primary,
+          side: BorderSide(color: AppColors.primary, width: 1),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
-        icon: const Icon(Icons.refresh_rounded, size: 20),
+        icon: const Icon(Icons.refresh_rounded, size: 18),
         label: Text(
           'Perbarui Lokasi',
-          style: GoogleFonts.poppins(
-            fontSize: 15,
+          style: GoogleFonts.inter(
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1231,18 +1126,18 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
           );
         },
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF1e3c72),
-          side: const BorderSide(color: Color(0xFF1e3c72), width: 2),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          foregroundColor: AppColors.primary,
+          side: BorderSide(color: AppColors.primary, width: 1),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
-        icon: const Icon(Icons.face_rounded, size: 20),
+        icon: const Icon(Icons.face_rounded, size: 18),
         label: Text(
           'Ambil Wajah Lagi',
-          style: GoogleFonts.poppins(
-            fontSize: 15,
+          style: GoogleFonts.inter(
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1258,18 +1153,18 @@ class _RecognitionResultPageState extends State<AttendanceResultPage>
           context.pushReplacement(ScannerPage(isCheckin: widget.isCheckin));
         },
         style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF1e3c72),
-          side: const BorderSide(color: Color(0xFF1e3c72), width: 2),
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          foregroundColor: AppColors.primary,
+          side: BorderSide(color: AppColors.primary, width: 1),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
           ),
         ),
-        icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+        icon: const Icon(Icons.qr_code_scanner_rounded, size: 18),
         label: Text(
           'Scan QR Code Lagi',
-          style: GoogleFonts.poppins(
-            fontSize: 15,
+          style: GoogleFonts.inter(
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),

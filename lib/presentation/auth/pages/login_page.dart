@@ -107,404 +107,426 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1e3c72), // Deep professional blue
-              Color(0xFF2a5298), // Professional blue
-              Color(0xFF3b82c9), // Lighter corporate blue
-            ],
-            stops: [0.0, 0.6, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                children: [
-                  const SpaceHeight(40),
+      backgroundColor: AppColors.surface,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
+            child: Column(
+              children: [
+                const SpaceHeight(40),
 
-                  // App Logo and Title
-                  FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: Colors.white.withOpacity(0.2),
-                          width: 1,
+                // App Logo and Title
+                FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryLight,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          Icons.school_rounded,
+                          size: 56,
+                          color: AppColors.primary,
                         ),
                       ),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.location_on_rounded,
-                            size: 64,
-                            color: Colors.white,
-                          ),
-                          const SpaceHeight(16),
-                          Text(
-                            'GeoFence Attendance',
-                            style: GoogleFonts.poppins(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              letterSpacing: 1.2,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          Text(
-                            'Smart Location-Based Attendance',
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.8),
-                              letterSpacing: 0.5,
-                            ),
-                            textAlign: TextAlign.center,
+                      const SpaceHeight(16),
+                      Text(
+                        'Sekolahin',
+                        style: GoogleFonts.inter(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                          letterSpacing: -0.5,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SpaceHeight(8),
+                      Text(
+                        'Sistem Manajemen Siswa Terintegrasi',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textSecondary,
+                          height: 1.5,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SpaceHeight(40),
+
+                // Login Card
+                SlideTransition(
+                  position: _slideAnimation,
+                  child: FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.textPrimary.withOpacity(0.08),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-
-                  const SpaceHeight(30),
-
-                  // Login Card
-                  SlideTransition(
-                    position: _slideAnimation,
-                    child: FadeTransition(
-                      opacity: _fadeAnimation,
-                      child: Container(
-                        padding: const EdgeInsets.all(28),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 20,
-                              offset: const Offset(0, 10),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Masuk',
+                            style: GoogleFonts.inter(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
                             ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Welcome Back',
-                              style: GoogleFonts.poppins(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.black,
-                              ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SpaceHeight(8),
+                          Text(
+                            'Masuk untuk melanjutkan ke akun Anda',
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.textSecondary,
+                              height: 1.5,
                             ),
-                            const SpaceHeight(8),
-                            Text(
-                              'Sign in to continue to your account',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.grey,
-                              ),
-                            ),
+                            textAlign: TextAlign.center,
+                          ),
 
-                            const SpaceHeight(24),
+                          const SpaceHeight(24),
 
-                            // Email Field
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Email Address',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.black,
-                                  ),
+                          // Email Field
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Email',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
                                 ),
-                                const SpaceHeight(8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.lightSheet,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: AppColors.light,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: CustomTextField(
-                                    controller: emailController,
-                                    label: 'Enter your email',
-                                    showLabel: false,
-                                    keyboardType: TextInputType.emailAddress,
-                                    textInputAction: TextInputAction.next,
-                                    prefixIcon: Padding(
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: SvgPicture.asset(
-                                        Assets.icons.email.path,
-                                        height: 20,
-                                        width: 20,
-                                        colorFilter: ColorFilter.mode(
-                                          AppColors.grey,
-                                          BlendMode.srcIn,
+                              ),
+                              const SpaceHeight(8),
+                              Focus(
+                                onFocusChange: (hasFocus) => setState(() {}),
+                                child: Builder(
+                                  builder: (context) {
+                                    final hasFocus = Focus.of(context).hasFocus;
+                                    return AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 200),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surface,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: hasFocus
+                                              ? AppColors.primary
+                                              : AppColors.divider,
+                                          width: hasFocus ? 2 : 1,
+                                        ),
+                                        boxShadow: hasFocus
+                                            ? [
+                                                BoxShadow(
+                                                  color: AppColors.primary
+                                                      .withOpacity(0.1),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ]
+                                            : null,
+                                      ),
+                                      child: CustomTextField(
+                                        controller: emailController,
+                                        label: 'Masukkan email Anda',
+                                        showLabel: false,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        textInputAction: TextInputAction.next,
+                                        noBorder: true,
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 12,
+                                        ),
+                                        prefixIcon: Padding(
+                                          padding: const EdgeInsets.all(12.0),
+                                          child: SvgPicture.asset(
+                                            Assets.icons.email.path,
+                                            height: 20,
+                                            width: 20,
+                                            colorFilter: ColorFilter.mode(
+                                              hasFocus
+                                                  ? AppColors.primary
+                                                  : AppColors.textSecondary,
+                                              BlendMode.srcIn,
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  },
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
+                          ),
 
-                            const SpaceHeight(16),
+                          const SpaceHeight(20),
 
-                            // Password Field
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Password',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.black,
-                                  ),
+                          // Password Field
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Password',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
                                 ),
-                                const SpaceHeight(8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: AppColors.lightSheet,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: AppColors.light,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: CustomTextField(
-                                    controller: passwordController,
-                                    label: 'Enter your password',
-                                    showLabel: false,
-                                    obscureText: !isShowPassword,
-                                    textInputAction: TextInputAction.done,
-                                    prefixIcon: Padding(
-                                      padding: const EdgeInsets.all(12.0),
-                                      child: SvgPicture.asset(
-                                        Assets.icons.password.path,
-                                        height: 20,
-                                        width: 20,
-                                        colorFilter: ColorFilter.mode(
-                                          AppColors.grey,
-                                          BlendMode.srcIn,
+                              ),
+                              const SpaceHeight(8),
+                              Focus(
+                                onFocusChange: (hasFocus) => setState(() {}),
+                                child: Builder(
+                                  builder: (context) {
+                                    final hasFocus = Focus.of(context).hasFocus;
+                                    return AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 200),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surface,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: hasFocus
+                                              ? AppColors.primary
+                                              : AppColors.divider,
+                                          width: hasFocus ? 2 : 1,
+                                        ),
+                                        boxShadow: hasFocus
+                                            ? [
+                                                BoxShadow(
+                                                  color: AppColors.primary
+                                                      .withOpacity(0.1),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ]
+                                            : null,
+                                      ),
+                                      child: CustomTextField(
+                                        controller: passwordController,
+                                        label: 'Masukkan password Anda',
+                                        showLabel: false,
+                                        obscureText: !isShowPassword,
+                                        textInputAction: TextInputAction.done,
+                                        noBorder: true,
+                                        isDense: true,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 12,
+                                        ),
+                                        prefixIcon: Padding(
+                                          padding: const EdgeInsets.all(12.0),
+                                          child: SvgPicture.asset(
+                                            Assets.icons.password.path,
+                                            height: 20,
+                                            width: 20,
+                                            colorFilter: ColorFilter.mode(
+                                              hasFocus
+                                                  ? AppColors.primary
+                                                  : AppColors.textSecondary,
+                                              BlendMode.srcIn,
+                                            ),
+                                          ),
+                                        ),
+                                        suffixIcon: IconButton(
+                                          icon: Icon(
+                                            isShowPassword
+                                                ? Icons.visibility_off_rounded
+                                                : Icons.visibility_rounded,
+                                            color: AppColors.textSecondary,
+                                            size: 20,
+                                          ),
+                                          onPressed: () {
+                                            setState(() {
+                                              isShowPassword = !isShowPassword;
+                                            });
+                                          },
                                         ),
                                       ),
-                                    ),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        isShowPassword
-                                            ? Icons.visibility_off_rounded
-                                            : Icons.visibility_rounded,
-                                        color: AppColors.grey,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          isShowPassword = !isShowPassword;
-                                        });
-                                      },
-                                    ),
-                                  ),
+                                    );
+                                  },
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
+                          ),
 
-                            const SpaceHeight(28),
+                          const SpaceHeight(24),
 
-                            // Login Button
-                            ScaleTransition(
-                              scale: _buttonAnimation,
-                              child: BlocListener<LoginBloc, LoginState>(
-                                listener: (context, state) {
-                                  state.maybeWhen(
-                                    orElse: () {},
-                                    success: (data) {
-                                      AuthLocalDatasource().saveAuthData(data);
-                                      context.pushReplacement(const MainPage());
+                          // Login Button
+                          ScaleTransition(
+                            scale: _buttonAnimation,
+                            child: BlocListener<LoginBloc, LoginState>(
+                              listener: (context, state) {
+                                state.maybeWhen(
+                                  orElse: () {},
+                                  success: (data) {
+                                    AuthLocalDatasource().saveAuthData(data);
+                                    context.pushReplacement(const MainPage());
+                                  },
+                                  error: (message) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.error_outline_rounded,
+                                              color: Colors.white,
+                                              size: 20,
+                                            ),
+                                            const SpaceWidth(12),
+                                            Expanded(
+                                              child: Text(
+                                                message,
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        backgroundColor: AppColors.error,
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        margin: const EdgeInsets.all(16),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              child: BlocBuilder<LoginBloc, LoginState>(
+                                builder: (context, state) {
+                                  return state.maybeWhen(
+                                    orElse: () {
+                                      return SizedBox(
+                                        width: double.infinity,
+                                        height: 48,
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            context.read<LoginBloc>().add(
+                                                  LoginEvent.login(
+                                                    emailController.text,
+                                                    passwordController.text,
+                                                  ),
+                                                );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.primary,
+                                            foregroundColor: AppColors.white,
+                                            elevation: 0,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Masuk',
+                                            style: GoogleFonts.inter(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      );
                                     },
-                                    error: (message) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Row(
+                                    loading: () {
+                                      return Container(
+                                        width: double.infinity,
+                                        height: 48,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.divider,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: Center(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
                                             children: [
-                                              const Icon(
-                                                Icons.error_outline_rounded,
-                                                color: Colors.white,
+                                              SizedBox(
+                                                height: 20,
+                                                width: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<
+                                                          Color>(
+                                                    AppColors.primary,
+                                                  ),
+                                                ),
                                               ),
                                               const SpaceWidth(12),
-                                              Expanded(
-                                                child: Text(
-                                                  message,
-                                                  style: GoogleFonts.poppins(
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
+                                              Text(
+                                                'Memuat...',
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.textPrimary,
                                                 ),
                                               ),
                                             ],
                                           ),
-                                          backgroundColor: AppColors.red,
-                                          behavior: SnackBarBehavior.floating,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          margin: const EdgeInsets.all(16),
                                         ),
                                       );
                                     },
                                   );
                                 },
-                                child: BlocBuilder<LoginBloc, LoginState>(
-                                  builder: (context, state) {
-                                    return state.maybeWhen(
-                                      orElse: () {
-                                        return Container(
-                                          width: double.infinity,
-                                          height: 56,
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              colors: [
-                                                Color(0xFF1e3c72),
-                                                Color(0xFF3b82c9),
-                                              ],
-                                            ),
-                                            borderRadius:
-                                                BorderRadius.circular(16),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: const Color(0xFF1e3c72)
-                                                    .withOpacity(0.3),
-                                                blurRadius: 12,
-                                                offset: const Offset(0, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Material(
-                                            color: Colors.transparent,
-                                            child: InkWell(
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                              onTap: () {
-                                                context.read<LoginBloc>().add(
-                                                      LoginEvent.login(
-                                                        emailController.text,
-                                                        passwordController.text,
-                                                      ),
-                                                    );
-                                              },
-                                              child: Center(
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.login_rounded,
-                                                      color: Colors.white,
-                                                      size: 20,
-                                                    ),
-                                                    const SpaceWidth(8),
-                                                    Text(
-                                                      'Sign In',
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        fontSize: 16,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        color: Colors.white,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      loading: () {
-                                        return Container(
-                                          width: double.infinity,
-                                          height: 56,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.light,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
-                                          ),
-                                          child: Center(
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                SizedBox(
-                                                  height: 20,
-                                                  width: 20,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    valueColor:
-                                                        AlwaysStoppedAnimation<
-                                                            Color>(
-                                                      AppColors.primary,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SpaceWidth(12),
-                                                Text(
-                                                  'Signing In...',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppColors.primary,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    );
-                                  },
-                                ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
+                ),
 
-                  const SpaceHeight(24),
+                const SpaceHeight(32),
 
-                  // Footer
-                  FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Text(
-                      '© 2025 JagoFlutter. All rights reserved.',
-                      style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white.withOpacity(0.7),
-                      ),
-                      textAlign: TextAlign.center,
+                // Footer
+                FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Text(
+                    '© ${DateTime.now().year} Sekolahin. All rights reserved.',
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textSecondary,
                     ),
+                    textAlign: TextAlign.center,
                   ),
+                ),
 
-                  const SpaceHeight(120),
-                ],
-              ),
+                const SpaceHeight(24),
+              ],
             ),
           ),
         ),

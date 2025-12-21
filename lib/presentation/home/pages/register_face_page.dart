@@ -10,7 +10,6 @@ import 'package:image/image.dart' as img;
 
 import 'package:flutter_absensi_app/core/core.dart';
 
-import 'face_detector_painter.dart';
 import 'attandences/camera_view_attendance_page.dart';
 
 import '../../../core/ml/recognition_embedding.dart';
@@ -34,7 +33,6 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
   );
   bool _canProcess = true;
   bool _isBusy = false;
-  CustomPaint? _customPaint;
   var _cameraLensDirection = CameraLensDirection.front;
 
   late List<RecognitionEmbedding> recognitions = [];
@@ -162,13 +160,28 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Icon
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(50),
+                ),
+                child: Icon(
+                  Icons.face_rounded,
+                  color: AppColors.primary,
+                  size: 32,
+                ),
+              ),
+              const SpaceHeight(16),
+
               // Title
               Text(
                 'Konfirmasi Foto Wajah',
                 style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1e3c72),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -176,14 +189,21 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
 
               // Captured Image
               Container(
-                width: 250,
-                height: 250,
+                width: 220,
+                height: 220,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFF1e3c72),
+                    color: AppColors.primary,
                     width: 2,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withOpacity(0.1),
+                      blurRadius: 10,
+                      spreadRadius: 0,
+                    ),
+                  ],
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Image.memory(
@@ -191,14 +211,14 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
                   fit: BoxFit.cover,
                 ),
               ),
-              const SpaceHeight(20),
+              const SpaceHeight(16),
 
               // Description
               Text(
                 'Pastikan wajah Anda terlihat jelas pada foto di atas',
                 style: GoogleFonts.poppins(
                   fontSize: 13,
-                  color: Colors.grey[700],
+                  color: AppColors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -208,67 +228,89 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        log('🔄 User clicked Ulangi button');
-                        Navigator.pop(dialogContext);
-                        setState(() {
-                          capturedImage = null;
-                          capturedEmbedding = null;
-                        });
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        side: const BorderSide(color: Color(0xFF1e3c72)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.grey[300]!,
+                          width: 1,
                         ),
                       ),
-                      child: Text(
-                        'Ulangi',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1e3c72),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            log('🔄 User clicked Ulangi button');
+                            Navigator.pop(dialogContext);
+                            setState(() {
+                              capturedImage = null;
+                              capturedEmbedding = null;
+                            });
+                          },
+                          child: Center(
+                            child: Text(
+                              'Ulangi',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SpaceWidth(12),
                   Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        log('✅ User clicked Daftar button');
-                        Navigator.pop(dialogContext);
-                        // Register face embedding
-                        if (capturedEmbedding != null) {
-                          log('📤 Sending face embedding to backend, size: ${capturedEmbedding!.length}');
-                          final embeddingString = capturedEmbedding!.join(',');
-                          log('📝 Embedding string preview: ${embeddingString.substring(0, embeddingString.length > 100 ? 100 : embeddingString.length)}...');
-                          context.read<UpdateUserRegisterFaceBloc>().add(
-                                UpdateUserRegisterFaceEvent
-                                    .updateProfileRegisterFace(
-                                  embeddingString,
-                                  null,
-                                ),
-                              );
-                        } else {
-                          log('❌ capturedEmbedding is null!');
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1e3c72),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary,
+                            AppColors.primary.withOpacity(0.8),
+                          ],
                         ),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text(
-                        'Daftar',
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () {
+                            log('✅ User clicked Daftar button');
+                            Navigator.pop(dialogContext);
+                            // Register face embedding
+                            if (capturedEmbedding != null) {
+                              log('📤 Sending face embedding to backend, size: ${capturedEmbedding!.length}');
+                              final embeddingString =
+                                  capturedEmbedding!.join(',');
+                              log('📝 Embedding string preview: ${embeddingString.substring(0, embeddingString.length > 100 ? 100 : embeddingString.length)}...');
+                              context.read<UpdateUserRegisterFaceBloc>().add(
+                                    UpdateUserRegisterFaceEvent
+                                        .updateProfileRegisterFace(
+                                      embeddingString,
+                                      null,
+                                    ),
+                                  );
+                            } else {
+                              log('❌ capturedEmbedding is null!');
+                            }
+                          },
+                          child: Center(
+                            child: Text(
+                              'Daftar',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -355,38 +397,69 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
         );
       },
       child: Scaffold(
-        body: Stack(
-          children: [
-            // Camera View
-            CameraViewAttendancePage(
-              title: 'Register Face',
-              customPaint: _customPaint,
-              onImage: _processImage,
-              initialCameraLensDirection: _cameraLensDirection,
-              onCameraLensDirectionChanged: (value) =>
-                  _cameraLensDirection = value,
-              onTakePicture: _takePicture,
-            ),
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              // Camera View with built-in face overlay
+              CameraViewAttendancePage(
+                title: 'Daftar Wajah',
+                customPaint: null,
+                onImage: _processImage,
+                initialCameraLensDirection: _cameraLensDirection,
+                onCameraLensDirectionChanged: (value) =>
+                    _cameraLensDirection = value,
+                onTakePicture: _takePicture,
+              ),
 
-            // Bottom Capture Button
-            // Positioned(
-            //   bottom: 40,
-            //   left: 0,
-            //   right: 0,
-            //   child: Center(
-            //     child: BlocBuilder<UpdateUserRegisterFaceBloc,
-            //         UpdateUserRegisterFaceState>(
-            //       builder: (context, state) {
-            //         return state.maybeWhen(
-            //           orElse: () => _buildCaptureButton(),
-            //           loading: () => _buildLoadingButton(),
-            //         );
-            //       },
-            //     ),
-            //   ),
-            // ),
-          ],
+              // Bottom Instructions
+              Positioned(
+                bottom: 100,
+                left: 0,
+                right: 0,
+                child: _buildBottomInstructions(),
+              ),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildBottomInstructions() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.7),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.lightbulb_outline,
+            size: 18,
+            color: Colors.white,
+          ),
+          const SpaceWidth(8),
+          Flexible(
+            child: Text(
+              'Pencahayaan cukup • Tanpa masker/kacamata',
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                color: Colors.white,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -399,45 +472,32 @@ class _RegisterFacePageState extends State<RegisterFacePage> {
     final faces = await _faceDetector.processImage(inputImage);
     log('🔍 Detected ${faces.length} faces');
 
-    if (inputImage.metadata?.size != null &&
-        inputImage.metadata?.rotation != null) {
-      final painter = FaceDetectorPainter(
-        faces,
-        inputImage.metadata!.size,
-        inputImage.metadata!.rotation,
-        _cameraLensDirection,
-      );
-      _customPaint = CustomPaint(painter: painter);
-
-      if (isTakePicture) {
-        log('🎯 isTakePicture is TRUE, processing face registration...');
-        if (!mounted) {
-          isTakePicture = false;
-          return;
-        }
-
-        if (faces.isEmpty) {
-          log('❌ No faces detected');
-          context.showError(
-            "Tidak ada wajah yang terdeteksi. Pastikan wajah anda menghadap kamera.",
-          );
-          isTakePicture = false;
-        } else if (faces.length > 1) {
-          log('⚠️  Multiple faces detected: ${faces.length}');
-          context.showError(
-            "Terdeteksi lebih dari 1 wajah. Pastikan hanya wajah anda yang terlihat.",
-          );
-          isTakePicture = false;
-        } else {
-          log('✅ Single face detected, calling performFaceRegistration');
-          isTakePicture = false; // Reset immediately to prevent multiple calls
-          performFaceRegistration(faces);
-        }
+    if (isTakePicture) {
+      log('🎯 isTakePicture is TRUE, processing face registration...');
+      if (!mounted) {
+        isTakePicture = false;
+        return;
       }
-    } else {
-      log('⚠️  No metadata available');
-      _customPaint = null;
+
+      if (faces.isEmpty) {
+        log('❌ No faces detected');
+        context.showError(
+          "Tidak ada wajah yang terdeteksi. Pastikan wajah anda menghadap kamera.",
+        );
+        isTakePicture = false;
+      } else if (faces.length > 1) {
+        log('⚠️  Multiple faces detected: ${faces.length}');
+        context.showError(
+          "Terdeteksi lebih dari 1 wajah. Pastikan hanya wajah anda yang terlihat.",
+        );
+        isTakePicture = false;
+      } else {
+        log('✅ Single face detected, calling performFaceRegistration');
+        isTakePicture = false; // Reset immediately to prevent multiple calls
+        performFaceRegistration(faces);
+      }
     }
+
     _isBusy = false;
     if (mounted) {
       setState(() {});

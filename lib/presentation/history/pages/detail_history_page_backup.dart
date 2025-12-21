@@ -468,8 +468,7 @@ class _DetailHistoryPageBackupState extends State<DetailHistoryPageBackup> {
                                   TileLayer(
                                     urlTemplate:
                                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName:
-                                        'com.jagoflutter.hris',
+                                    userAgentPackageName: 'com.sekolahin.app',
                                   ),
                                   MarkerLayer(
                                     markers: [

@@ -22,9 +22,11 @@ class _HistoryPageState extends State<HistoryPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      context
-          .read<GetAllAttendancesBloc>()
-          .add(const GetAllAttendancesEvent.getAllAttendances());
+      if (mounted) {
+        context
+            .read<GetAllAttendancesBloc>()
+            .add(const GetAllAttendancesEvent.getAllAttendances());
+      }
     });
   }
 
@@ -64,110 +66,49 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.3, 1.0],
-            colors: [
-              Color(0xFF1e3c72),
-              Color(0xFF2a5298),
-              Colors.white,
-            ],
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          'Riwayat Absensi',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-              Expanded(
-                child:
-                    BlocBuilder<GetAllAttendancesBloc, GetAllAttendancesState>(
-                  builder: (context, state) {
-                    return state.maybeWhen(
-                      orElse: () => _buildEmptyState(),
-                      loading: () => _buildLoadingState(),
-                      empty: () => _buildNoDataState(),
-                      error: (message) => _buildErrorState(message),
-                      loaded: (attendances) =>
-                          _buildAttendanceList(attendances),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Attendance History',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  _selectedDate != null
-                      ? DateFormat('dd MMMM yyyy').format(_selectedDate!)
-                      : 'Track your daily attendance records',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_selectedDate != null) ...[
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withOpacity(0.2)),
-              ),
-              child: IconButton(
-                icon: const Icon(
-                  Icons.clear_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                onPressed: _clearDateFilter,
-                tooltip: 'Clear filter',
-              ),
-            ),
-            const SpaceWidth(8),
-          ],
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: IconButton(
+        actions: [
+          if (_selectedDate != null)
+            IconButton(
               icon: const Icon(
-                Icons.calendar_today_rounded,
-                color: Colors.white,
-                size: 20,
+                Icons.clear_rounded,
+                color: AppColors.textSecondary,
               ),
-              onPressed: () => _selectDate(context),
-              tooltip: 'Select date',
+              onPressed: _clearDateFilter,
+              tooltip: 'Hapus filter',
             ),
+          IconButton(
+            icon: const Icon(
+              Icons.calendar_today_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => _selectDate(context),
+            tooltip: 'Pilih tanggal',
           ),
+          const SpaceWidth(8),
         ],
+      ),
+      body: BlocBuilder<GetAllAttendancesBloc, GetAllAttendancesState>(
+        builder: (context, state) {
+          return state.maybeWhen(
+            orElse: () => _buildEmptyState(),
+            loading: () => _buildLoadingState(),
+            empty: () => _buildNoDataState(),
+            error: (message) => _buildErrorState(message),
+            loaded: (attendances) => _buildAttendanceList(attendances),
+          );
+        },
       ),
     );
   }
@@ -182,7 +123,7 @@ class _HistoryPageState extends State<HistoryPage> {
   Widget _buildLoadingState() {
     return const Center(
       child: CircularProgressIndicator(
-        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
       ),
     );
   }
@@ -198,40 +139,26 @@ class _HistoryPageState extends State<HistoryPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.access_time_rounded,
-                    color: Color(0xFF1e3c72),
-                    size: 48,
-                  ),
+                Icon(
+                  Icons.access_time_rounded,
+                  color: AppColors.textDisabled,
+                  size: 48,
                 ),
                 const SpaceHeight(16),
                 Text(
-                  'Select Date',
+                  'Pilih Tanggal',
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SpaceHeight(8),
                 Text(
-                  'No attendance data available',
+                  'Tidak ada data absensi',
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -253,40 +180,26 @@ class _HistoryPageState extends State<HistoryPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.event_busy_rounded,
-                    color: Colors.orange,
-                    size: 48,
-                  ),
+                Icon(
+                  Icons.event_busy_rounded,
+                  color: AppColors.textDisabled,
+                  size: 48,
                 ),
                 const SpaceHeight(16),
                 Text(
-                  'No Attendance Records',
+                  'Tidak Ada Data',
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SpaceHeight(8),
                 Text(
-                  'You have no attendance history yet',
+                  'Anda belum memiliki riwayat absensi',
                   style: GoogleFonts.poppins(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
@@ -308,24 +221,10 @@ class _HistoryPageState extends State<HistoryPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.calendar_today_rounded,
-                    color: Colors.blue,
-                    size: 48,
-                  ),
+                Icon(
+                  Icons.calendar_today_rounded,
+                  color: AppColors.textDisabled,
+                  size: 48,
                 ),
                 const SpaceHeight(16),
                 Text(
@@ -333,17 +232,20 @@ class _HistoryPageState extends State<HistoryPage> {
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SpaceHeight(8),
-                Text(
-                  'No attendance records found for ${DateFormat('dd MMMM yyyy').format(_selectedDate!)}',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: Text(
+                    'Tidak ada data absensi pada ${DateFormat('dd MMMM yyyy', 'id_ID').format(_selectedDate!)}',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),
@@ -364,32 +266,18 @@ class _HistoryPageState extends State<HistoryPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.error_outline_rounded,
-                    color: Colors.red,
-                    size: 48,
-                  ),
+                Icon(
+                  Icons.error_outline_rounded,
+                  color: AppColors.error,
+                  size: 48,
                 ),
                 const SpaceHeight(16),
                 Text(
-                  'Error Loading Data',
+                  'Gagal Memuat Data',
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 const SpaceHeight(8),
@@ -399,7 +287,7 @@ class _HistoryPageState extends State<HistoryPage> {
                     message,
                     style: GoogleFonts.poppins(
                       fontSize: 14,
-                      color: Colors.white.withOpacity(0.8),
+                      color: AppColors.textSecondary,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -413,10 +301,16 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _buildAttendanceList(List<Attendance> attendances) {
-    // Filter out weekends and holidays
+    // Filter: tampilkan semua data kecuali weekend/holiday yang tidak bekerja
+    // Untuk jadwal Senin-Sabtu: Sabtu adalah hari kerja normal, hanya Minggu yang weekend
+    // Jika holiday_work = true, tetap tampilkan (kerja di hari libur/weekend)
     var filteredAttendances = attendances
-        .where((attendance) =>
-            attendance.isWeekend != true && attendance.isHoliday != true)
+        .where((attendance) {
+          // Jika holiday_work = true, tetap tampilkan (kerja di hari libur/minggu)
+          if (attendance.holidayWork == true) return true;
+          // Jika bukan holiday_work, filter out weekend dan holiday
+          return attendance.isWeekend != true && attendance.isHoliday != true;
+        })
         .toList();
 
     // Filter by selected date if any
@@ -446,7 +340,7 @@ class _HistoryPageState extends State<HistoryPage> {
     });
 
     return RefreshIndicator(
-      color: const Color(0xFF1e3c72),
+      color: AppColors.primary,
       onRefresh: () async {
         context
             .read<GetAllAttendancesBloc>()
@@ -455,19 +349,30 @@ class _HistoryPageState extends State<HistoryPage> {
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         itemCount: filteredAttendances.length,
-        separatorBuilder: (context, index) => const SpaceHeight(16),
+        separatorBuilder: (context, index) => const SpaceHeight(12),
         itemBuilder: (context, index) {
           final attendance = filteredAttendances[index];
-          return _buildAttendanceCard(attendance);
+          return HistoryItemCard(attendance: attendance);
         },
       ),
     );
   }
+}
 
-  Widget _buildAttendanceCard(Attendance attendance) {
-    final dateFormatter = DateFormat('EEE, dd MMM yyyy');
+// ============================================================================
+// REUSABLE WIDGET: History Item Card
+// ============================================================================
+
+class HistoryItemCard extends StatelessWidget {
+  final Attendance attendance;
+
+  const HistoryItemCard({super.key, required this.attendance});
+
+  @override
+  Widget build(BuildContext context) {
+    final dateFormatter = DateFormat('dd MMM yyyy', 'id_ID');
     final statusColor = _getStatusColor(attendance.status);
     final statusLabel = _getStatusLabel(attendance.status);
 
@@ -481,120 +386,117 @@ class _HistoryPageState extends State<HistoryPage> {
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.divider),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header with date and status
+            // Top Row: Date and Status
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [statusColor, statusColor.withOpacity(0.7)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    _getStatusIcon(attendance.status),
-                    color: Colors.white,
-                    size: 24,
+                Text(
+                  dateFormatter.format(attendance.date ?? DateTime.now()),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                const SpaceWidth(16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        dateFormatter.format(attendance.date ?? DateTime.now()),
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: statusColor,
+                        shape: BoxShape.circle,
                       ),
-                      const SpaceHeight(4),
-                      Row(
+                    ),
+                    const SpaceWidth(6),
+                    Text(
+                      statusLabel,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: statusColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SpaceHeight(12),
+
+            // Middle Row: Check In/Out
+            Row(
+              children: [
+                // Check In
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.login_rounded,
+                        color: AppColors.attendanceIn,
+                        size: 16,
+                      ),
+                      const SpaceWidth(8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: statusColor.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: statusColor.withOpacity(0.3),
-                              ),
-                            ),
-                            child: Text(
-                              statusLabel,
-                              style: GoogleFonts.poppins(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: statusColor,
-                              ),
+                          Text(
+                            'Masuk',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
                             ),
                           ),
-                          if (attendance.isWeekend == true) ...[
-                            const SpaceWidth(8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.purple.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'Weekend',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.purple,
-                                ),
-                              ),
+                          Text(
+                            attendance.timeIn ?? '-',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
                             ),
-                          ],
-                          if (attendance.isHoliday == true) ...[
-                            const SpaceWidth(8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'Holiday',
-                                style: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.orange,
-                                ),
-                              ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Check Out
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.attendanceOut,
+                        size: 16,
+                      ),
+                      const SpaceWidth(8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Keluar',
+                            style: GoogleFonts.poppins(
+                              fontSize: 11,
+                              color: AppColors.textSecondary,
                             ),
-                          ],
+                          ),
+                          Text(
+                            attendance.timeOut ?? '-',
+                            style: GoogleFonts.poppins(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -603,127 +505,24 @@ class _HistoryPageState extends State<HistoryPage> {
               ],
             ),
 
-            const SpaceHeight(16),
-            const Divider(height: 1),
-            const SpaceHeight(16),
-
-            // Check In/Out Times
-            Row(
-              children: [
-                Expanded(
-                  child: _buildTimeInfo(
-                    'Check In',
-                    attendance.timeIn ?? '-',
-                    Icons.login_rounded,
-                    AppColors.green,
-                  ),
-                ),
-                const SpaceWidth(16),
-                Expanded(
-                  child: _buildTimeInfo(
-                    'Check Out',
-                    attendance.timeOut ?? '-',
-                    Icons.logout_rounded,
-                    AppColors.red,
-                  ),
-                ),
-              ],
-            ),
-
-            // Late/Early Leave Info
-            if ((attendance.lateMinutes ?? 0) > 0 ||
-                (attendance.earlyLeaveMinutes ?? 0) > 0) ...[
+            // Bottom Row: Late Info (Optional)
+            if ((attendance.lateMinutes ?? 0) > 0) ...[
               const SpaceHeight(12),
-              Row(
-                children: [
-                  if ((attendance.lateMinutes ?? 0) > 0)
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.schedule_rounded,
-                              color: Colors.red,
-                              size: 18,
-                            ),
-                            const SpaceWidth(8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Late',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 11,
-                                      color: Colors.red.withOpacity(0.7),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${attendance.lateMinutes} min',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.red,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  if ((attendance.lateMinutes ?? 0) > 0 &&
-                      (attendance.earlyLeaveMinutes ?? 0) > 0)
-                    const SpaceWidth(12),
-                  if ((attendance.earlyLeaveMinutes ?? 0) > 0)
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.timelapse_rounded,
-                              color: Colors.orange,
-                              size: 18,
-                            ),
-                            const SpaceWidth(8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Early Leave',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 11,
-                                      color: Colors.orange.withOpacity(0.7),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${attendance.earlyLeaveMinutes} min',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.orange,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
+              Text(
+                'Terlambat ${attendance.lateMinutes} menit',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  color: AppColors.warning,
+                ),
+              ),
+            ] else if (attendance.status?.toLowerCase() == 'absent') ...[
+              const SpaceHeight(12),
+              Text(
+                'Tidak ada absensi tercatat',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ],
@@ -732,56 +531,14 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  Widget _buildTimeInfo(String label, String time, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
-          const SpaceWidth(10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: color.withOpacity(0.7),
-                  ),
-                ),
-                Text(
-                  time,
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'on_time':
-        return AppColors.green;
+        return AppColors.success;
       case 'late':
-        return Colors.orange;
+        return AppColors.warning;
       case 'absent':
-        return AppColors.red;
+        return AppColors.error;
       default:
         return AppColors.primary;
     }
@@ -790,26 +547,13 @@ class _HistoryPageState extends State<HistoryPage> {
   String _getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'on_time':
-        return 'On Time';
+        return 'Tepat Waktu';
       case 'late':
-        return 'Late';
+        return 'Terlambat';
       case 'absent':
-        return 'Absent';
+        return 'Tidak Hadir';
       default:
-        return status ?? 'Unknown';
-    }
-  }
-
-  IconData _getStatusIcon(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'on_time':
-        return Icons.check_circle_rounded;
-      case 'late':
-        return Icons.access_time_rounded;
-      case 'absent':
-        return Icons.cancel_rounded;
-      default:
-        return Icons.help_outline_rounded;
+        return status ?? 'Tidak Diketahui';
     }
   }
 }

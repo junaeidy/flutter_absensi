@@ -17,15 +17,16 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconGen {
   const $AssetsIconGen();
 
-  /// File path: assets/icon/logo.png
-  AssetGenImage get logo => const AssetGenImage('assets/icon/logo.png');
+  /// File path: assets/icon/Sekolahin-2.png
+  AssetGenImage get sekolahin2 =>
+      const AssetGenImage('assets/icon/Sekolahin-2.png');
 
-  /// File path: assets/icon/play_store_512.png
-  AssetGenImage get playStore512 =>
-      const AssetGenImage('assets/icon/play_store_512.png');
+  /// File path: assets/icon/Sekolahin.png
+  AssetGenImage get sekolahin =>
+      const AssetGenImage('assets/icon/Sekolahin.png');
 
   /// List of all assets
-  List<AssetGenImage> get values => [logo, playStore512];
+  List<AssetGenImage> get values => [sekolahin2, sekolahin];
 }
 
 class $AssetsIconsGen {
@@ -83,51 +84,14 @@ class $AssetsIconsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/bg_home.png
-  AssetGenImage get bgHome => const AssetGenImage('assets/images/bg_home.png');
-
   /// File path: assets/images/failed.png
   AssetGenImage get failed => const AssetGenImage('assets/images/failed.png');
-
-  /// File path: assets/images/img_my_location.png
-  AssetGenImage get imgMyLocation =>
-      const AssetGenImage('assets/images/img_my_location.png');
-
-  /// File path: assets/images/logo_code_with_bahri_bk.png
-  AssetGenImage get logoCodeWithBahriBk =>
-      const AssetGenImage('assets/images/logo_code_with_bahri_bk.png');
-
-  /// File path: assets/images/logo_geo.png
-  AssetGenImage get logoGeo =>
-      const AssetGenImage('assets/images/logo_geo.png');
-
-  /// File path: assets/images/logo_geo_square.png
-  AssetGenImage get logoGeoSquare =>
-      const AssetGenImage('assets/images/logo_geo_square.png');
-
-  /// File path: assets/images/logo_white.png
-  AssetGenImage get logoWhite =>
-      const AssetGenImage('assets/images/logo_white.png');
-
-  /// File path: assets/images/see_location.png
-  AssetGenImage get seeLocation =>
-      const AssetGenImage('assets/images/see_location.png');
 
   /// File path: assets/images/success.png
   AssetGenImage get success => const AssetGenImage('assets/images/success.png');
 
   /// List of all assets
-  List<AssetGenImage> get values => [
-        bgHome,
-        failed,
-        imgMyLocation,
-        logoCodeWithBahriBk,
-        logoGeo,
-        logoGeoSquare,
-        logoWhite,
-        seeLocation,
-        success
-      ];
+  List<AssetGenImage> get values => [failed, success];
 }
 
 class $AssetsIconsMenuGen {

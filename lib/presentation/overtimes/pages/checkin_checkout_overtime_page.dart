@@ -189,12 +189,6 @@ class _CheckInCheckOutOvertimePageState
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        final now = DateTime.now();
-        final timeFormatter = DateFormat('HH:mm');
-        final confirmationLabel = isCheckIn ? 'Waktu Mulai' : 'Waktu Selesai';
-        final confirmationValue = isCheckIn
-            ? DateFormat('HH:mm:ss').format(now)
-            : timeFormatter.format(now);
         return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -236,71 +230,6 @@ class _CheckInCheckOutOvertimePageState
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   color: Colors.grey[700],
-                ),
-              ),
-              const SpaceHeight(16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.grey[300]!,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    if (isCheckIn) ...[
-                      _buildOvertimeConfirmationRow(
-                        icon: Icons.notes_rounded,
-                        label: 'Alasan',
-                        value: reasonController.text,
-                        color: Colors.orange,
-                      ),
-                      if (notesController.text.isNotEmpty) ...[
-                        const SpaceHeight(8),
-                        _buildOvertimeConfirmationRow(
-                          icon: Icons.description_rounded,
-                          label: 'Catatan',
-                          value: notesController.text,
-                          color: Colors.purple,
-                        ),
-                      ],
-                      if (selectedDocument != null) ...[
-                        const SpaceHeight(8),
-                        _buildOvertimeConfirmationRow(
-                          icon: Icons.attach_file_rounded,
-                          label: 'Dokumen',
-                          value: 'Terpilih',
-                          color: AppColors.primary,
-                        ),
-                      ],
-                    ] else ...[
-                      _buildOvertimeConfirmationRow(
-                        icon: Icons.calendar_today_rounded,
-                        label: 'Tanggal',
-                        value: widget.overtimeData?.date != null
-                            ? DateFormat('dd MMMM yyyy', 'id_ID').format(
-                                DateTime.parse(widget.overtimeData!.date!))
-                            : '-',
-                        color: AppColors.primary,
-                      ),
-                      const SpaceHeight(8),
-                      _buildOvertimeConfirmationRow(
-                        icon: Icons.login_rounded,
-                        label: 'Waktu Mulai',
-                        value: widget.overtimeData?.startTime ?? '-',
-                        color: AppColors.green,
-                      ),
-                    ],
-                    const SpaceHeight(8),
-                    _buildOvertimeConfirmationRow(
-                      icon: Icons.schedule_rounded,
-                      label: confirmationLabel,
-                      value: confirmationValue,
-                      color: isCheckIn ? AppColors.green : AppColors.red,
-                    ),
-                  ],
                 ),
               ),
             ],
@@ -354,45 +283,6 @@ class _CheckInCheckOutOvertimePageState
     }
   }
 
-  Widget _buildOvertimeConfirmationRow({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SpaceWidth(8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: GoogleFonts.poppins(
-                  fontSize: 11,
-                  color: Colors.grey[600],
-                ),
-              ),
-              const SpaceHeight(2),
-              Text(
-                value,
-                style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 
   void _submit() {
     if (widget.isCheckIn) {
@@ -405,7 +295,7 @@ class _CheckInCheckOutOvertimePageState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Reason is required',
+              'Alasan lembur wajib diisi',
               style: GoogleFonts.poppins(),
             ),
             backgroundColor: AppColors.red,
@@ -463,7 +353,7 @@ class _CheckInCheckOutOvertimePageState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Overtime ID is required',
+              'ID lembur wajib diisi',
               style: GoogleFonts.poppins(),
             ),
             backgroundColor: AppColors.red,
@@ -500,6 +390,26 @@ class _CheckInCheckOutOvertimePageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          widget.isCheckIn ? 'Mulai Lembur' : 'Selesai Lembur',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
       body: MultiBlocListener(
         listeners: [
           BlocListener<StartOvertimeBloc, StartOvertimeState>(
@@ -511,7 +421,7 @@ class _CheckInCheckOutOvertimePageState
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Overtime started successfully',
+                        'Lembur berhasil dimulai',
                         style: GoogleFonts.poppins(),
                       ),
                       backgroundColor: AppColors.green,
@@ -542,7 +452,7 @@ class _CheckInCheckOutOvertimePageState
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Overtime ended successfully',
+                        'Lembur berhasil diselesaikan',
                         style: GoogleFonts.poppins(),
                       ),
                       backgroundColor: AppColors.green,
@@ -565,95 +475,10 @@ class _CheckInCheckOutOvertimePageState
             },
           ),
         ],
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.4, 1.0],
-              colors: [
-                Color(0xFF1e3c72),
-                Color(0xFF2a5298),
-                Colors.white,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(context),
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 24),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(32),
-                        topRight: Radius.circular(32),
-                      ),
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: widget.isCheckIn
-                          ? _buildCheckInForm()
-                          : _buildCheckOutInfo(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: widget.isCheckIn ? _buildCheckInForm() : _buildCheckOutInfo(),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SpaceWidth(16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.isCheckIn ? 'Start Overtime' : 'End Overtime',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  widget.isCheckIn
-                      ? 'Record your overtime start'
-                      : 'Record your overtime end',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -663,19 +488,19 @@ class _CheckInCheckOutOvertimePageState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Reason (Required) - Always first
-        _buildSectionTitle('Reason *'),
+        _buildSectionTitle('Alasan *'),
         const SpaceHeight(12),
         _buildReasonField(),
 
         // 2. Document (Optional)
         const SpaceHeight(24),
-        _buildSectionTitle('Document (Optional)'),
+        _buildSectionTitle('Dokumen (Opsional)'),
         const SpaceHeight(12),
         _buildDocumentPicker(),
 
         // 3. Notes (Optional)
         const SpaceHeight(24),
-        _buildSectionTitle('Notes (Optional)'),
+        _buildSectionTitle('Catatan (Opsional)'),
         const SpaceHeight(12),
         _buildNotesField(),
 
@@ -693,20 +518,11 @@ class _CheckInCheckOutOvertimePageState
       children: [
         // Single card with all information
         Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.light.withOpacity(0.3),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.divider),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -717,14 +533,12 @@ class _CheckInCheckOutOvertimePageState
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.access_time_filled_rounded,
-                      color: Colors.white,
+                      color: AppColors.primary,
                       size: 20,
                     ),
                   ),
@@ -734,18 +548,18 @@ class _CheckInCheckOutOvertimePageState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Overtime Information',
+                          'Informasi Lembur',
                           style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.black,
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         Text(
-                          'Review before ending',
+                          'Tinjau sebelum menyelesaikan',
                           style: GoogleFonts.poppins(
                             fontSize: 12,
-                            color: AppColors.grey,
+                            color: AppColors.textSecondary,
                           ),
                         ),
                       ],
@@ -800,8 +614,8 @@ class _CheckInCheckOutOvertimePageState
                   widget.overtimeData!.document!.isNotEmpty) ...[
                 const SpaceHeight(12),
                 _buildCompactInfoRow(
-                  'Document',
-                  'Uploaded',
+                  'Dokumen',
+                  'Terupload',
                   Icons.attach_file_rounded,
                   AppColors.primary,
                   showCheckIcon: true,
@@ -848,7 +662,7 @@ class _CheckInCheckOutOvertimePageState
                 label,
                 style: GoogleFonts.poppins(
                   fontSize: 11,
-                  color: AppColors.grey,
+                  color: AppColors.textSecondary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -857,7 +671,7 @@ class _CheckInCheckOutOvertimePageState
                 value,
                 style: GoogleFonts.poppins(
                   fontSize: 13,
-                  color: AppColors.black,
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),
                 maxLines: 2,
@@ -882,7 +696,7 @@ class _CheckInCheckOutOvertimePageState
       style: GoogleFonts.poppins(
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        color: AppColors.black,
+        color: AppColors.textPrimary,
       ),
     );
   }
@@ -894,10 +708,10 @@ class _CheckInCheckOutOvertimePageState
       maxLength: 255,
       style: GoogleFonts.poppins(fontSize: 14),
       decoration: InputDecoration(
-        hintText: 'Add any notes about this overtime...',
+        hintText: 'Tambahkan catatan tentang lembur ini...',
         hintStyle: GoogleFonts.poppins(
           fontSize: 14,
-          color: AppColors.grey.withOpacity(0.6),
+          color: AppColors.textSecondary.withOpacity(0.6),
         ),
         helperText: 'Optional - Maximum 255 characters',
         helperStyle: GoogleFonts.poppins(fontSize: 11, color: AppColors.grey),
@@ -926,13 +740,14 @@ class _CheckInCheckOutOvertimePageState
       maxLength: 255,
       style: GoogleFonts.poppins(fontSize: 14),
       decoration: InputDecoration(
-        hintText: 'Explain the reason for overtime...',
+        hintText: 'Jelaskan alasan lembur...',
         hintStyle: GoogleFonts.poppins(
           fontSize: 14,
-          color: AppColors.grey.withOpacity(0.6),
+          color: AppColors.textSecondary.withOpacity(0.6),
         ),
-        helperText: 'Required - Maximum 255 characters',
-        helperStyle: GoogleFonts.poppins(fontSize: 11, color: AppColors.grey),
+        helperText: 'Wajib diisi - Maksimal 255 karakter',
+        helperStyle:
+            GoogleFonts.poppins(fontSize: 11, color: AppColors.textSecondary),
         filled: true,
         fillColor: AppColors.light.withOpacity(0.3),
         border: OutlineInputBorder(
@@ -989,12 +804,12 @@ class _CheckInCheckOutOvertimePageState
                 children: [
                   Text(
                     selectedDocument != null
-                        ? 'Document Selected'
-                        : 'Select Document',
+                        ? 'Dokumen Terpilih'
+                        : 'Pilih Dokumen',
                     style: GoogleFonts.poppins(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.black,
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   if (selectedDocument != null)
@@ -1002,17 +817,17 @@ class _CheckInCheckOutOvertimePageState
                       selectedDocument!.name,
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: AppColors.grey,
+                        color: AppColors.textSecondary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     )
                   else
                     Text(
-                      'JPG/PNG (auto-compressed to <2MB)',
+                      'JPG/PNG (otomatis dikompres ke <2MB)',
                       style: GoogleFonts.poppins(
                         fontSize: 12,
-                        color: AppColors.grey,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                 ],
@@ -1079,7 +894,7 @@ class _CheckInCheckOutOvertimePageState
                         size: 20,
                       ),
                 label: Text(
-                  widget.isCheckIn ? 'Start Overtime' : 'End Overtime',
+                  widget.isCheckIn ? 'Mulai Lembur' : 'Selesai Lembur',
                   style: GoogleFonts.poppins(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,

@@ -127,6 +127,27 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  // Helper method to normalize attendance type
+  String _normalizeAttendanceType(String? type) {
+    if (type == null || type.isEmpty) return 'location_based_only';
+
+    final normalized = type.toLowerCase().trim();
+
+    // Handle various possible formats from backend
+    if (normalized.contains('hybrid') ||
+        normalized.contains('gps_and_face') ||
+        normalized.contains('location_and_face') ||
+        normalized == 'gps and face') {
+      return 'hybrid';
+    } else if (normalized.contains('face') &&
+        !normalized.contains('location') &&
+        !normalized.contains('gps')) {
+      return 'face_recognition_only';
+    } else {
+      return 'location_based_only';
+    }
+  }
+
   Future<void> getCurrentPosition() async {
     try {
       Location location = Location();
@@ -195,164 +216,149 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.4, 1.0],
-            colors: [
-              Color(0xFF1e3c72), // Deep professional blue
-              Color(0xFF2a5298), // Professional blue
-              Colors.white,
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: _onRefresh,
-            color: const Color(0xFF1e3c72),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                children: [
-                  // Header Section
-                  FadeTransition(
-                    opacity: _fadeAnimation,
+      backgroundColor: AppColors.surface,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _onRefresh,
+          color: AppColors.primary,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              children: [
+                // Header Section
+                FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 16.0),
+                    color: AppColors.white,
+                    child: _buildHeader(),
+                  ),
+                ),
+
+                const SpaceHeight(20),
+
+                // Time Card Section (Attendance Card)
+                SlideTransition(
+                  position: _slideAnimation,
+                  child: ScaleTransition(
+                    scale: _cardAnimation,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 24.0, vertical: 16.0),
-                      child: _buildHeader(),
+                      margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: _buildTimeCard(),
                     ),
                   ),
+                ),
 
-                  const SpaceHeight(10),
+                const SpaceHeight(16),
 
-                  // Time Card Section
-                  SlideTransition(
-                    position: _slideAnimation,
-                    child: ScaleTransition(
-                      scale: _cardAnimation,
+                // Leave Status Warning (if on leave)
+                BlocBuilder<CheckLeaveStatusBloc, CheckLeaveStatusState>(
+                  builder: (context, state) {
+                    final isOnLeave = state.maybeWhen(
+                      loaded: (data) => data.onLeave ?? false,
+                      orElse: () => false,
+                    );
+
+                    if (!isOnLeave) return const SizedBox.shrink();
+
+                    final leaveInfo = state.maybeWhen(
+                      loaded: (data) => data.leaveInfo,
+                      orElse: () => null,
+                    );
+
+                    if (leaveInfo == null) return const SizedBox.shrink();
+
+                    return SlideTransition(
+                      position: _slideAnimation,
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 24.0),
-                        child: _buildTimeCard(),
-                      ),
-                    ),
-                  ),
-
-                  const SpaceHeight(32),
-
-                  // Leave Status Warning (if on leave)
-                  BlocBuilder<CheckLeaveStatusBloc, CheckLeaveStatusState>(
-                    builder: (context, state) {
-                      final isOnLeave = state.maybeWhen(
-                        loaded: (data) => data.onLeave ?? false,
-                        orElse: () => false,
-                      );
-
-                      if (!isOnLeave) return const SizedBox.shrink();
-
-                      final leaveInfo = state.maybeWhen(
-                        loaded: (data) => data.leaveInfo,
-                        orElse: () => null,
-                      );
-
-                      if (leaveInfo == null) return const SizedBox.shrink();
-
-                      return SlideTransition(
-                        position: _slideAnimation,
-                        child: Container(
-                          margin: const EdgeInsets.only(
-                            left: 24.0,
-                            right: 24.0,
-                            bottom: 20.0,
-                          ),
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.primary.withOpacity(0.1),
-                                AppColors.primary.withOpacity(0.05),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: AppColors.primary.withOpacity(0.3),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  Icons.event_busy_rounded,
-                                  color: AppColors.primary,
-                                  size: 24,
-                                ),
-                              ),
-                              const SpaceWidth(16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Anda Sedang Cuti',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                    const SpaceHeight(4),
-                                    Text(
-                                      '${leaveInfo.leaveType ?? "-"} (${_formatDate(leaveInfo.startDate)} s/d ${_formatDate(leaveInfo.endDate)})',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.grey[700],
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
+                        margin: const EdgeInsets.only(
+                          left: 16.0,
+                          right: 16.0,
+                          bottom: 16.0,
+                        ),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.warning,
+                            width: 1,
                           ),
                         ),
-                      );
-                    },
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.event_busy_rounded,
+                                color: AppColors.primary,
+                                size: 24,
+                              ),
+                            ),
+                            const SpaceWidth(16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Anda Sedang Cuti',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                  const SpaceHeight(4),
+                                  Text(
+                                    '${leaveInfo.leaveType ?? "-"} (${_formatDate(leaveInfo.startDate)} s/d ${_formatDate(leaveInfo.endDate)})',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey[700],
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                const SpaceHeight(16),
+
+                // Menu Grid Section
+                SlideTransition(
+                  position: _slideAnimation,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildMenuGrid(),
                   ),
+                ),
 
-                  // Menu Grid Section
-                  SlideTransition(
-                    position: _slideAnimation,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 24.0),
-                      child: _buildMenuGrid(),
-                    ),
+                const SpaceHeight(16),
+
+                // Announcement Section
+                SlideTransition(
+                  position: _slideAnimation,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: _buildAnnouncementSection(),
                   ),
+                ),
 
-                  const SpaceHeight(24),
-
-                  // // Face Attendance Button
-                  // if (faceEmbedding != null)
-                  //   ScaleTransition(
-                  //     scale: _cardAnimation,
-                  //     child: Container(
-                  //       margin: const EdgeInsets.symmetric(horizontal: 24.0),
-                  //       child: _buildFaceAttendanceButton(),
-                  //     ),
-                  //   ),
-
-                  // const SpaceHeight(24),
-                ],
-              ),
+                // Bottom padding for navigation bar clearance
+                const SpaceHeight(80),
+              ],
             ),
           ),
         ),
@@ -374,195 +380,183 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
         final authData = snapshot.data!;
         final user = authData.user;
-        final role = authData.role ?? user?.role ?? '-';
-        final position = authData.position?.name ?? '-';
-        final departmentName =
-            authData.department?.name ?? user?.departemen?.name ?? '-';
-        final shiftName =
-            authData.defaultShift?.name ?? user?.shiftKerja?.name ?? '-';
+        final position = authData.position?.name ?? 'Guru';
 
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.2),
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(25),
-                      border: Border.all(
-                        color: Colors.white.withOpacity(0.3),
-                        width: 2,
+        return Column(
+          children: [
+            // Top Bar: School Name + Notification
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.school_rounded,
+                        size: 24,
+                        color: AppColors.primary,
                       ),
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: user?.fullImageUrl != null &&
-                              user!.fullImageUrl!.isNotEmpty
-                          ? Image.network(
-                              user.fullImageUrl!,
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(25),
-                                  ),
-                                  child: const Icon(
-                                    Icons.person,
-                                    size: 28,
-                                    color: Colors.white,
-                                  ),
-                                );
-                              },
-                            )
-                          : Container(
-                              width: 50,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(25),
-                              ),
-                              child: const Icon(
-                                Icons.person,
-                                size: 28,
-                                color: Colors.white,
-                              ),
-                            ),
+                    const SpaceWidth(12),
+                    Text(
+                      'Sekolahin',
+                      style: GoogleFonts.inter(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
                     ),
+                  ],
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SpaceWidth(16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Hello, ${user?.name ?? 'User'}',
-                          style: GoogleFonts.poppins(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                  child: IconButton(
+                    icon: Icon(
+                      Icons.notifications_rounded,
+                      color: AppColors.primary,
+                      size: 24,
+                    ),
+                    onPressed: () {
+                      // TODO: Navigate to notifications
+                    },
+                  ),
+                ),
+              ],
+            ),
+
+            const SpaceHeight(16),
+
+            // Teacher Profile Section
+            Row(
+              children: [
+                // Profile Photo
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: AppColors.primary,
+                      width: 2,
+                    ),
+                    borderRadius: BorderRadius.circular(32),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: user?.fullImageUrl != null &&
+                            user!.fullImageUrl!.isNotEmpty
+                        ? Image.network(
+                            user.fullImageUrl!,
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: 56,
+                                height: 56,
+                                color: AppColors.surface,
+                                child: Icon(
+                                  Icons.person,
+                                  size: 32,
+                                  color: AppColors.textSecondary,
+                                ),
+                              );
+                            },
+                          )
+                        : Container(
+                            width: 56,
+                            height: 56,
+                            color: AppColors.surface,
+                            child: Icon(
+                              Icons.person,
+                              size: 32,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+                const SpaceWidth(16),
+
+                // Name & Role
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        user?.name ?? 'User',
+                        style: GoogleFonts.inter(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
                         ),
-                        const SpaceHeight(2),
-                        Text(
-                          position,
-                          style: GoogleFonts.poppins(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SpaceHeight(4),
+                      Text(
+                        position,
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SpaceHeight(16),
+
+            // Date & Time
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today_rounded,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                  const SpaceWidth(8),
+                  Expanded(
+                    child: StreamBuilder<DateTime>(
+                      stream: Stream.periodic(
+                          const Duration(seconds: 1), (_) => DateTime.now()),
+                      builder: (context, snapshot) {
+                        final now = snapshot.data ?? DateTime.now();
+                        final dateString =
+                            DateFormat('EEEE, d MMMM yyyy', 'id_ID')
+                                .format(now);
+                        final timeString = DateFormat('HH:mm:ss').format(now);
+                        return Text(
+                          '$dateString - $timeString WIB',
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.white.withOpacity(0.9),
+                            color: AppColors.textPrimary,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
                 ],
               ),
-              const SpaceHeight(12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.white.withOpacity(0.2),
-                    width: 1,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.badge_rounded,
-                          size: 16,
-                          color: Colors.white.withOpacity(0.9),
-                        ),
-                        const SpaceWidth(8),
-                        Expanded(
-                          child: Text(
-                            'Role: $role',
-                            style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SpaceHeight(6),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.business_rounded,
-                          size: 16,
-                          color: Colors.white.withOpacity(0.9),
-                        ),
-                        const SpaceWidth(8),
-                        Expanded(
-                          child: Text(
-                            'Dept: $departmentName',
-                            style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SpaceHeight(6),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.access_time_rounded,
-                          size: 16,
-                          color: Colors.white.withOpacity(0.9),
-                        ),
-                        const SpaceWidth(8),
-                        Expanded(
-                          child: Text(
-                            'Shift: $shiftName',
-                            style: GoogleFonts.poppins(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
@@ -715,165 +709,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Widget _buildTimeCard() {
-    return FutureBuilder(
-      future: AuthLocalDatasource().getAuthData(),
-      builder: (context, snapshot) {
-        String startTime = '08:00';
-        String endTime = '17:00';
-
-        if (snapshot.hasData && snapshot.data != null) {
-          final authData = snapshot.data!;
-
-          // Prioritas 1: Dari user.shift_kerja (format sudah String HH:mm:ss)
-          if (authData.user?.shiftKerja?.startTime != null) {
-            startTime = authData.user!.shiftKerja!.startTime!;
-            // Ambil hanya HH:mm jika formatnya HH:mm:ss
-            if (startTime.length > 5) {
-              startTime = startTime.substring(0, 5);
-            }
-          }
-          // Prioritas 2: Dari default_shift_detail (format DateTime)
-          else if (authData.defaultShiftDetail?.startTime != null) {
-            final dateTime = authData.defaultShiftDetail!.startTime!.toLocal();
-            startTime =
-                '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
-          }
-
-          // Sama untuk endTime
-          if (authData.user?.shiftKerja?.endTime != null) {
-            endTime = authData.user!.shiftKerja!.endTime!;
-            // Ambil hanya HH:mm jika formatnya HH:mm:ss
-            if (endTime.length > 5) {
-              endTime = endTime.substring(0, 5);
-            }
-          }
-          // Prioritas 2: Dari default_shift_detail (format DateTime)
-          else if (authData.defaultShiftDetail?.endTime != null) {
-            final dateTime = authData.defaultShiftDetail!.endTime!.toLocal();
-            endTime =
-                '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
-          }
-        }
-
-        return Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.access_time_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SpaceWidth(16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Current Time',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[800],
-                          ),
-                        ),
-                        Text(
-                          DateTime.now().toFormattedDate(),
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SpaceHeight(20),
-              Text(
-                DateTime.now().toFormattedTime(),
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 36,
-                  color: const Color(0xFF1e3c72),
-                ),
-              ),
-              const SpaceHeight(16),
-              Container(
-                width: double.infinity,
-                height: 1,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      Colors.grey[300]!,
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-              const SpaceHeight(16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Working Hours',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.grey[700],
-                    ),
-                  ),
-                  Text(
-                    '$startTime - $endTime',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                      color: Colors.grey[800],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    // Fokus hanya pada Card Absensi - tanpa jam besar dan jam kerja
+    return _buildAttendanceCard();
   }
 
   Widget _buildMenuGrid() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
+            color: AppColors.textPrimary.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -882,71 +732,153 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.apps_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
+              Icon(
+                Icons.grid_view_rounded,
+                size: 20,
+                color: AppColors.primary,
               ),
-              const SpaceWidth(16),
+              const SpaceWidth(8),
               Text(
-                'Quick Actions',
-                style: GoogleFonts.poppins(
+                'Menu',
+                style: GoogleFonts.inter(
                   fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[800],
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
           ),
-          const SpaceHeight(24),
+          const SpaceHeight(16),
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
+            crossAxisCount: 4,
+            crossAxisSpacing: 12,
             mainAxisSpacing: 16,
-            childAspectRatio: 1.0,
+            childAspectRatio: 0.72,
             children: [
-              _buildAttendanceButton(isCheckIn: true),
-              _buildAttendanceButton(isCheckIn: false),
-              _buildModernMenuButton(
-                icon: Icons.event_busy_rounded,
-                label: 'Leave',
-                subtitle: 'Apply for leave',
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFF6B6B), Color(0xFFFF8E8E)],
-                ),
+              _buildMenuButton(
+                icon: Icons.checklist_rounded,
+                label: 'Absensi\nSiswa',
+                color: AppColors.primary,
+                onPressed: () {
+                  // TODO: Navigate to student attendance
+                },
+              ),
+              _buildMenuButton(
+                icon: Icons.people_rounded,
+                label: 'Data\nSiswa',
+                color: AppColors.success,
+                onPressed: () {
+                  // TODO: Navigate to student data
+                },
+              ),
+              _buildMenuButton(
+                icon: Icons.grade_rounded,
+                label: 'Penilaian',
+                color: AppColors.warning,
+                onPressed: () {
+                  // TODO: Navigate to grades
+                },
+              ),
+              _buildMenuButton(
+                icon: Icons.assignment_rounded,
+                label: 'PR\nTugas',
+                color: Color(0xFF9C27B0),
+                onPressed: () {
+                  // TODO: Navigate to assignments
+                },
+              ),
+              _buildMenuButton(
+                icon: Icons.schedule_rounded,
+                label: 'Jadwal',
+                color: Color(0xFFFF6B6B),
+                onPressed: () {
+                  // TODO: Navigate to schedule
+                },
+              ),
+              _buildMenuButton(
+                icon: Icons.description_rounded,
+                label: 'Cuti',
+                color: Color(0xFF00BCD4),
                 onPressed: () async {
                   await _checkBackendAndNavigate(() {
                     context.push(const LeavePage());
                   });
                 },
               ),
-              _buildModernMenuButton(
-                icon: Icons.access_time_filled_rounded,
-                label: 'Overtime',
-                subtitle: 'Request overtime',
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF4ECDC4), Color(0xFF44A08D)],
-                ),
+              _buildMenuButton(
+                icon: Icons.access_time_rounded,
+                label: 'Lembur',
+                color: AppColors.info,
                 onPressed: () async {
                   await _checkBackendAndNavigate(() {
                     context.push(const OvertimePage());
                   });
                 },
               ),
+              _buildMenuButton(
+                icon: Icons.campaign_rounded,
+                label: 'Pengumuman',
+                color: Color(0xFFFF9800),
+                onPressed: () {
+                  // TODO: Navigate to announcements
+                },
+              ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMenuButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                color: color,
+                size: 20,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textPrimary,
+                height: 1.15,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -967,8 +899,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           success: (data) => double.parse(data.radiusKm!),
         );
         final attendanceType = state.maybeWhen(
-          orElse: () => 'Location',
-          success: (data) => data.attendanceType!,
+          orElse: () => 'location_based_only',
+          success: (data) {
+            final raw = data.attendanceType;
+            return _normalizeAttendanceType(raw);
+          },
         );
 
         return BlocBuilder<IsCheckedinBloc, IsCheckedinState>(
@@ -999,6 +934,414 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           },
         );
       },
+    );
+  }
+
+  // New Modern Attendance Card Widget
+  Widget _buildAttendanceCard() {
+    return BlocBuilder<GetCompanyBloc, GetCompanyState>(
+      builder: (context, state) {
+        final latitudePoint = state.maybeWhen(
+          orElse: () => 0.0,
+          success: (data) => double.parse(data.latitude!),
+        );
+        final longitudePoint = state.maybeWhen(
+          orElse: () => 0.0,
+          success: (data) => double.parse(data.longitude!),
+        );
+        final radiusPoint = state.maybeWhen(
+          orElse: () => 0.0,
+          success: (data) => double.parse(data.radiusKm!),
+        );
+        final attendanceType = state.maybeWhen(
+          orElse: () => 'location_based_only',
+          success: (data) {
+            final raw = data.attendanceType;
+            return _normalizeAttendanceType(raw);
+          },
+        );
+
+        return BlocBuilder<IsCheckedinBloc, IsCheckedinState>(
+          builder: (context, checkinState) {
+            final isCheckedin = checkinState.maybeWhen(
+              orElse: () => false,
+              success: (data) => data.isCheckedin,
+            );
+            final isCheckout = checkinState.maybeWhen(
+              orElse: () => false,
+              success: (data) => data.isCheckedout,
+            );
+
+            return BlocBuilder<CheckLeaveStatusBloc, CheckLeaveStatusState>(
+              builder: (context, leaveState) {
+                final isOnLeave = leaveState.maybeWhen(
+                  loaded: (data) => data.onLeave ?? false,
+                  orElse: () => false,
+                );
+
+                final timeIn = checkinState.maybeWhen(
+                  orElse: () => null,
+                  success: (data) => data.timeIn,
+                );
+                final timeOut = checkinState.maybeWhen(
+                  orElse: () => null,
+                  success: (data) => data.timeOut,
+                );
+
+                return Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.textPrimary.withValues(alpha: 0.08),
+                        blurRadius: 16,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(0),
+                    child: Row(
+                      children: [
+                        // Left Column - Check In
+                        Expanded(
+                          child: _buildAttendanceColumn(
+                            label: 'Absen Masuk',
+                            showRealtimeClock: !isCheckedin,
+                            timeValue: timeIn,
+                            icon: Icons.login_rounded,
+                            buttonText: 'Check In',
+                            isCheckIn: true,
+                            isDisabled: isCheckedin || isOnLeave,
+                            isOnLeave: isOnLeave,
+                            onPressed: () => _handleAttendance(
+                              isCheckIn: true,
+                              isCheckedin: isCheckedin,
+                              isCheckout: isCheckout,
+                              latitudePoint: latitudePoint,
+                              longitudePoint: longitudePoint,
+                              radiusPoint: radiusPoint,
+                              attendanceType: attendanceType,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 24),
+                        // Divider
+                        Container(
+                          height: 120,
+                          width: 1,
+                          color: AppColors.grey.withValues(alpha: 0.3),
+                        ),
+                        const SizedBox(width: 24),
+                        // Right Column - Check Out
+                        Expanded(
+                          child: _buildAttendanceColumn(
+                            label: 'Absen Keluar',
+                            showRealtimeClock: !isCheckout,
+                            timeValue: timeOut,
+                            icon: Icons.logout_rounded,
+                            buttonText: 'Check Out',
+                            isCheckIn: false,
+                            isDisabled: !isCheckedin || isCheckout || isOnLeave,
+                            isOnLeave: isOnLeave,
+                            onPressed: () => _handleAttendance(
+                              isCheckIn: false,
+                              isCheckedin: isCheckedin,
+                              isCheckout: isCheckout,
+                              latitudePoint: latitudePoint,
+                              longitudePoint: longitudePoint,
+                              radiusPoint: radiusPoint,
+                              attendanceType: attendanceType,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  // Attendance Column Widget with Realtime Clock
+  Widget _buildAttendanceColumn({
+    required String label,
+    required bool showRealtimeClock,
+    String? timeValue,
+    required IconData icon,
+    required String buttonText,
+    required bool isCheckIn,
+    required bool isDisabled,
+    required bool isOnLeave,
+    required VoidCallback onPressed,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        // Label
+        Text(
+          label,
+          style: GoogleFonts.poppins(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Time Display (Realtime or placeholder)
+        _buildTimeDisplay(showRealtimeClock, timeValue),
+        const SizedBox(height: 16),
+        // Button
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: isDisabled ? null : onPressed,
+            icon: Icon(
+              isOnLeave ? Icons.event_busy_rounded : icon,
+              size: 20,
+            ),
+            label: Text(
+              isOnLeave ? 'Cuti' : buttonText,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1976D2),
+              foregroundColor: Colors.white,
+              disabledBackgroundColor: AppColors.grey.withValues(alpha: 0.3),
+              disabledForegroundColor: AppColors.textSecondary,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: isDisabled ? 0 : 2,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Time Display Widget - Show actual time or --:--:--
+  Widget _buildTimeDisplay(bool showRealtimeClock, String? timeValue) {
+    // Jika ada data waktu dari API, tampilkan
+    if (timeValue != null && timeValue.isNotEmpty) {
+      return Text(
+        timeValue,
+        style: GoogleFonts.poppins(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: AppColors.primary,
+          letterSpacing: 1,
+        ),
+      );
+    }
+
+    // Jika belum ada data, tampilkan placeholder
+    return Text(
+      '--:--:--',
+      style: GoogleFonts.poppins(
+        fontSize: 20,
+        fontWeight: FontWeight.bold,
+        color: AppColors.textSecondary,
+        letterSpacing: 1,
+      ),
+    );
+  }
+
+  Widget _buildAnnouncementSection() {
+    // Dummy data for announcements - can be replaced with real data from API
+    final announcements = [
+      {
+        'title': 'Rapat Guru Semester Genap',
+        'description':
+            'Rapat koordinasi guru untuk semester genap akan dilaksanakan pada Senin besok',
+        'date': '18 Des 2025',
+        'image': Icons.event,
+      },
+      {
+        'title': 'Pengumuman Libur Semester',
+        'description':
+            'Libur semester akan dimulai pada tanggal 23 Desember 2025',
+        'date': '15 Des 2025',
+        'image': Icons.celebration,
+      },
+      {
+        'title': 'Pelatihan Kurikulum Merdeka',
+        'description':
+            'Workshop implementasi kurikulum merdeka untuk seluruh guru',
+        'date': '10 Des 2025',
+        'image': Icons.school,
+      },
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.campaign_rounded,
+                    size: 24,
+                    color: AppColors.primary,
+                  ),
+                  const SpaceWidth(8),
+                  Text(
+                    'Pengumuman',
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              TextButton(
+                onPressed: () {
+                  // TODO: Navigate to all announcements
+                },
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(48, 32),
+                ),
+                child: Text(
+                  'Lihat Semua',
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SpaceHeight(12),
+          SizedBox(
+            height: 120,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: announcements.length,
+              separatorBuilder: (context, index) => const SpaceWidth(12),
+              itemBuilder: (context, index) {
+                final announcement = announcements[index];
+                return _buildAnnouncementCard(
+                  icon: announcement['image'] as IconData,
+                  title: announcement['title'] as String,
+                  description: announcement['description'] as String,
+                  date: announcement['date'] as String,
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnnouncementCard({
+    required IconData icon,
+    required String title,
+    required String description,
+    required String date,
+  }) {
+    return InkWell(
+      onTap: () {
+        // TODO: Navigate to announcement detail
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 280,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.divider,
+            width: 1,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                icon,
+                color: AppColors.primary,
+                size: 24,
+              ),
+            ),
+            const SpaceWidth(12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SpaceHeight(4),
+                  Text(
+                    description,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textSecondary,
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Spacer(),
+                  Text(
+                    date,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1070,13 +1413,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       final position = await Geolocator.getCurrentPosition();
 
       if (position.isMocked) {
+        debugPrint('❌ Fake GPS detected');
         _showFakeGpsDialog();
         return;
       }
 
+      debugPrint(
+          '🎯 Distance check: $distanceKm km (allowed: $radiusPoint km)');
+
       if (distanceKm > radiusPoint &&
           (attendanceType == 'location_based_only' ||
               attendanceType == 'hybrid')) {
+        debugPrint('❌ Out of area: $distanceKm km > $radiusPoint km');
         _showOutOfAreaDialog(
           distance: distanceKm,
           allowedRadius: radiusPoint,
@@ -1087,8 +1435,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (isCheckIn) {
         if (isCheckedin) {
           _showModernDialog(
-            'Already Checked In',
-            'You have already checked in today.',
+            'Sudah Check In',
+            'Anda sudah melakukan check in hari ini.',
             Icons.check_circle_rounded,
             Colors.green,
           );
@@ -1097,8 +1445,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       } else {
         if (!isCheckedin) {
           _showModernDialog(
-            'Check In Required',
-            'Please check in first before checking out.',
+            'Perlu Check In',
+            'Silakan lakukan check in terlebih dahulu sebelum check out.',
             Icons.info_rounded,
             Colors.blue,
           );
@@ -1106,8 +1454,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         }
         if (isCheckout) {
           _showModernDialog(
-            'Already Checked Out',
-            'You have already checked out today.',
+            'Sudah Check Out',
+            'Anda sudah melakukan check out hari ini.',
             Icons.check_circle_rounded,
             Colors.green,
           );
@@ -1119,9 +1467,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     } catch (e) {
       _showModernDialog(
         'Error',
-        'An error occurred: $e',
+        'Terjadi kesalahan: $e',
         Icons.error_rounded,
-        Colors.red,
+        AppColors.error,
       );
     }
   }
@@ -1132,13 +1480,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       context: context,
       builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            color: AppColors.white,
+            border: Border.all(color: AppColors.divider),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1146,8 +1495,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(50),
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: color.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Icon(
                   icon,
@@ -1158,49 +1510,41 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               const SpaceHeight(16),
               Text(
                 title,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[800],
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SpaceHeight(8),
               Text(
                 message,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 14,
-                  color: Colors.grey[600],
+                  color: AppColors.textSecondary,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SpaceHeight(24),
-              Container(
+              SizedBox(
                 width: double.infinity,
                 height: 48,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      color,
-                      color.withOpacity(0.8),
-                    ],
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: color,
+                    foregroundColor: AppColors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 0,
                   ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => Navigator.pop(context),
-                    child: Center(
-                      child: Text(
-                        'OK',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
+                  child: Text(
+                    'OK',
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1290,18 +1634,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1e3c72).withOpacity(0.1),
+                  color: AppColors.primary.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(50),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.face_rounded,
-                  color: Color(0xFF1e3c72),
+                  color: AppColors.primary,
                   size: 32,
                 ),
               ),
               const SpaceHeight(16),
               Text(
-                'Register Face Required',
+                'Registrasi Wajah Diperlukan',
                 style: GoogleFonts.poppins(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -1311,7 +1655,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ),
               const SpaceHeight(8),
               Text(
-                'You need to register your face first before using face attendance. Would you like to register now?',
+                'Anda perlu mendaftarkan wajah terlebih dahulu sebelum menggunakan absensi wajah. Apakah Anda ingin mendaftar sekarang?',
                 style: GoogleFonts.poppins(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -1339,7 +1683,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           onTap: () => Navigator.pop(context),
                           child: Center(
                             child: Text(
-                              'Later',
+                              'Nanti',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -1356,8 +1700,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     child: Container(
                       height: 48,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary,
+                            AppColors.primary.withOpacity(0.8),
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -1371,7 +1718,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           },
                           child: Center(
                             child: Text(
-                              'Register Now',
+                              'Daftar',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -1539,13 +1886,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       barrierDismissible: false,
       builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Container(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            color: AppColors.white,
+            border: Border.all(color: AppColors.divider),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1553,41 +1901,34 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.orange.withOpacity(0.1),
-                      Colors.orange.withOpacity(0.05),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(60),
+                  color: AppColors.warning.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Colors.orange.withOpacity(0.2),
-                    width: 2,
+                    color: AppColors.warning.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Icon(
                   Icons.location_off_rounded,
-                  color: Colors.orange[700],
+                  color: AppColors.warning,
                   size: 48,
                 ),
               ),
-              const SpaceHeight(24),
+              const SpaceHeight(20),
               Text(
                 'Lokasi Di Luar Area!',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey[900],
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SpaceHeight(12),
+              const SpaceHeight(8),
               Text(
                 'Anda berada di luar jangkauan area absensi yang telah ditentukan oleh kantor.',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey[700],
+                  color: AppColors.textSecondary,
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
@@ -1597,12 +1938,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.red[50],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.red.withOpacity(0.3),
-                    width: 1,
-                  ),
+                  color: AppColors.error.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.divider),
                 ),
                 child: Column(
                   children: [
@@ -1611,16 +1949,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       children: [
                         Icon(
                           Icons.straighten_rounded,
-                          color: Colors.red[700],
-                          size: 20,
+                          color: AppColors.error,
+                          size: 18,
                         ),
                         const SpaceWidth(8),
                         Text(
                           'Informasi Jarak',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Colors.red[800],
+                            color: AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -1631,18 +1969,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       children: [
                         Text(
                           'Jarak Anda:',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.grey[700],
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         Text(
                           '${distance.toStringAsFixed(2)} km',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Colors.red[700],
+                            color: AppColors.error,
                           ),
                         ),
                       ],
@@ -1653,18 +1991,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       children: [
                         Text(
                           'Radius Maksimal:',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.grey[700],
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         Text(
                           '${allowedRadius.toStringAsFixed(2)} km',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Colors.green[700],
+                            color: AppColors.success,
                           ),
                         ),
                       ],
@@ -1673,7 +2011,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     Container(
                       width: double.infinity,
                       height: 1,
-                      color: Colors.red.withOpacity(0.2),
+                      color: AppColors.divider,
                     ),
                     const SpaceHeight(6),
                     Row(
@@ -1681,18 +2019,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       children: [
                         Text(
                           'Kelebihan Jarak:',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: Colors.grey[700],
+                            color: AppColors.textSecondary,
                           ),
                         ),
                         Text(
                           '${(distance - allowedRadius).toStringAsFixed(2)} km',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Colors.red[900],
+                            color: AppColors.error,
                           ),
                         ),
                       ],
@@ -1704,28 +2042,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.blue[50],
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.blue.withOpacity(0.3),
-                    width: 1,
-                  ),
+                  color: AppColors.primary.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.divider),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
-                      color: Colors.blue[700],
-                      size: 20,
+                      color: AppColors.primary,
+                      size: 18,
                     ),
                     const SpaceWidth(12),
                     Expanded(
                       child: Text(
                         'Harap mendekat ke lokasi kantor untuk dapat melakukan absensi.',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.inter(
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.blue[800],
+                          color: AppColors.textPrimary,
                           height: 1.4,
                         ),
                       ),
@@ -1733,41 +2067,25 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ],
                 ),
               ),
-              const SpaceHeight(28),
-              Container(
+              const SpaceHeight(24),
+              SizedBox(
                 width: double.infinity,
-                height: 52,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.orange[600]!,
-                      Colors.orange[700]!,
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.orange.withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.warning,
+                    foregroundColor: AppColors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => Navigator.pop(context),
-                    child: Center(
-                      child: Text(
-                        'Mengerti',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Mengerti',
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1791,13 +2109,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       barrierDismissible: false,
       builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Container(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            color: Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            color: AppColors.white,
+            border: Border.all(color: AppColors.divider),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1805,16 +2124,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.primary.withOpacity(0.1),
-                      AppColors.primary.withOpacity(0.05),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(60),
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppColors.primary.withOpacity(0.2),
-                    width: 2,
+                    color: AppColors.primary.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Icon(
@@ -1823,37 +2136,33 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   size: 48,
                 ),
               ),
-              const SpaceHeight(24),
+              const SpaceHeight(20),
               Text(
                 'Sedang Dalam Periode Cuti',
-                style: GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey[900],
+                style: GoogleFonts.inter(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SpaceHeight(12),
+              const SpaceHeight(8),
               Text(
                 'Anda tidak dapat melakukan ${isCheckIn ? "check-in" : "check-out"} saat sedang dalam periode cuti yang telah disetujui.',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.grey[700],
+                  color: AppColors.textSecondary,
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SpaceHeight(20),
+              const SpaceHeight(16),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.primary.withOpacity(0.2),
-                    width: 1,
-                  ),
+                  color: AppColors.primary.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.divider),
                 ),
                 child: Column(
                   children: [
@@ -1878,41 +2187,25 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ],
                 ),
               ),
-              const SpaceHeight(28),
-              Container(
+              const SpaceHeight(24),
+              SizedBox(
                 width: double.infinity,
-                height: 52,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.primary,
-                      AppColors.primary.withOpacity(0.8),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withOpacity(0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => Navigator.pop(context),
-                    child: Center(
-                      child: Text(
-                        'Mengerti',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Mengerti',
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1944,19 +2237,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             children: [
               Text(
                 label,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: Colors.grey[600],
+                  color: AppColors.textSecondary,
                 ),
               ),
               const SpaceHeight(4),
               Text(
                 value,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.inter(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[800],
+                  color: AppColors.textPrimary,
                   height: 1.3,
                 ),
               ),

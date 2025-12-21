@@ -10,7 +10,7 @@ part 'check_leave_status_state.dart';
 class CheckLeaveStatusBloc
     extends Bloc<CheckLeaveStatusEvent, CheckLeaveStatusState> {
   final AttendanceRemoteDatasource datasource;
-  
+
   CheckLeaveStatusBloc(
     this.datasource,
   ) : super(const _Initial()) {

@@ -67,16 +67,19 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
     // Start animations
     Future.delayed(const Duration(milliseconds: 300), () {
-      _scaleController.forward();
+      if (mounted) _scaleController.forward();
     });
 
     Future.delayed(const Duration(milliseconds: 500), () {
-      _fadeController.forward();
+      if (mounted) _fadeController.forward();
     });
 
     Future.delayed(const Duration(milliseconds: 700), () {
-      _slideController.forward();
+      if (mounted) _slideController.forward();
     });
+
+    // Check auth and navigate after showing splash
+    _checkAuthAndNavigate();
   }
 
   @override
@@ -88,120 +91,95 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   }
 
   Future<void> _checkAuthAndNavigate() async {
+    // Tunggu 3 detik agar splash screen dan animasi terlihat dengan jelas
     await Future.delayed(const Duration(seconds: 3));
 
-    if (mounted) {
-      final isAuth = await AuthLocalDatasource().isAuth();
-      if (isAuth) {
-        context.pushReplacement(const MainPage());
-      } else {
-        context.pushReplacement(const LoginPage());
-      }
+    if (!mounted) return;
+
+    final isAuth = await AuthLocalDatasource().isAuth();
+    if (!mounted) return;
+
+    if (isAuth) {
+      context.pushReplacement(const MainPage());
+    } else {
+      context.pushReplacement(const LoginPage());
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    _checkAuthAndNavigate();
-
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1e3c72), // Deep professional blue
-              Color(0xFF2a5298), // Professional blue
-              Color(0xFF3b82c9), // Lighter corporate blue
-            ],
-            stops: [0.0, 0.6, 1.0],
-          ),
-        ),
-        child: _buildSplashContent(),
-      ),
+      backgroundColor: AppColors.white,
+      body: _buildSplashContent(),
     );
   }
 
   Widget _buildSplashContent() {
     return SafeArea(
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Spacer(),
-          // Logo Section
+          const Spacer(flex: 2),
+
+          // Logo Section - Clean and minimal
           ScaleTransition(
             scale: _scaleAnimation,
             child: Container(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.2),
-                  width: 2,
-                ),
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
+                    color: AppColors.primary.withOpacity(0.15),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.location_on_rounded,
-                size: 80,
-                color: Colors.white,
+              child: Icon(
+                Icons.school_rounded,
+                size: 72,
+                color: AppColors.primary,
               ),
             ),
           ),
 
-          const SpaceHeight(40),
+          const SpaceHeight(32),
 
-          // App Name
+          // App Name & Tagline
           FadeTransition(
             opacity: _fadeAnimation,
             child: SlideTransition(
               position: _slideAnimation,
               child: Column(
                 children: [
+                  // App Name
                   Text(
-                    'GeoFence',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontSize: 42,
+                    'Sekolahin',
+                    style: GoogleFonts.inter(
+                      color: AppColors.textPrimary,
+                      fontSize: 36,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 2.0,
+                      letterSpacing: -0.5,
                     ),
                   ),
+
                   const SpaceHeight(8),
-                  Text(
-                    'ATTENDANCE',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 4.0,
-                    ),
-                  ),
-                  const SpaceHeight(16),
-                  Container(
-                    width: 60,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SpaceHeight(16),
-                  Text(
-                    'Smart Location-Based Attendance',
-                    style: GoogleFonts.poppins(
-                      color: Colors.white.withOpacity(0.8),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
+
+                  // Tagline
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      'Sistem Manajemen Siswa Terintegrasi',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.inter(
+                        color: AppColors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        height: 1.5,
+                        letterSpacing: 0.2,
+                      ),
                     ),
                   ),
                 ],
@@ -209,34 +187,29 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
             ),
           ),
 
-          const Spacer(),
+          const Spacer(flex: 3),
 
-          // Loading Indicator
+          // Loading Indicator - Subtle and minimal
           FadeTransition(
             opacity: _fadeAnimation,
             child: Column(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
+                SizedBox(
+                  width: 32,
+                  height: 32,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: 2.5,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Colors.white.withOpacity(0.8),
+                      AppColors.primary,
                     ),
                   ),
                 ),
-                const SpaceHeight(24),
+                const SpaceHeight(16),
                 Text(
-                  'Loading...',
-                  style: GoogleFonts.poppins(
-                    color: Colors.white.withOpacity(0.7),
-                    fontSize: 14,
+                  'Memuat...',
+                  style: GoogleFonts.inter(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -244,7 +217,7 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
             ),
           ),
 
-          const SpaceHeight(40),
+          const SpaceHeight(48),
         ],
       ),
     );

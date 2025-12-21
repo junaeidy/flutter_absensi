@@ -16,7 +16,7 @@ class LeavePage extends StatefulWidget {
 }
 
 class _LeavePageState extends State<LeavePage> {
-  final DateFormat _dateFormatter = DateFormat('dd MMM yyyy');
+  final DateFormat _dateFormatter = DateFormat('dd MMM yyyy', 'id_ID');
 
   @override
   void initState() {
@@ -65,89 +65,38 @@ class _LeavePageState extends State<LeavePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.35, 1.0],
-            colors: [
-              Color(0xFF1e3c72),
-              Color(0xFF2a5298),
-              Colors.white,
-            ],
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          'Pengajuan Cuti',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 24),
-                  child: BlocBuilder<GetAllLeavesBloc, GetAllLeavesState>(
-                    builder: (context, state) {
-                      return state.when(
-                        initial: _buildLoading,
-                        loading: _buildLoading,
-                        success: (leaves) => _buildLeaveList(leaves.data ?? []),
-                        error: (message) => _buildError(message),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ],
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
           ),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SpaceWidth(16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Leave Requests',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  'Track and manage your leave history',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: BlocBuilder<GetAllLeavesBloc, GetAllLeavesState>(
+          builder: (context, state) {
+            return state.when(
+              initial: _buildLoading,
+              loading: _buildLoading,
+              success: (leaves) => _buildLeaveList(leaves.data ?? []),
+              error: (message) => _buildError(message),
+            );
+          },
+        ),
       ),
     );
   }
@@ -166,9 +115,9 @@ class _LeavePageState extends State<LeavePage> {
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(bottom: 16),
         itemCount: leaves.length + 1,
-        separatorBuilder: (context, index) => const SpaceHeight(16),
+        separatorBuilder: (context, index) => const SpaceHeight(12),
         itemBuilder: (context, index) {
           if (index == 0) {
             return _buildSummaryCard(leaves.length);
@@ -182,74 +131,63 @@ class _LeavePageState extends State<LeavePage> {
 
   Widget _buildSummaryCard(int totalLeaves) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Total Cuti',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SpaceHeight(4),
+                  Text(
+                    '$totalLeaves pengajuan',
+                    style: GoogleFonts.poppins(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(16),
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.event_note_rounded,
-                  color: Colors.white,
-                  size: 28,
-                ),
-              ),
-              const SpaceWidth(16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Total Leaves',
-                      style: GoogleFonts.poppins(
-                        fontSize: 16,
-                        color: Colors.white.withOpacity(0.9),
-                      ),
-                    ),
-                    Text(
-                      '$totalLeaves request${totalLeaves == 1 ? '' : 's'}',
-                      style: GoogleFonts.poppins(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
+                  color: AppColors.primary,
+                  size: 24,
                 ),
               ),
             ],
           ),
-          const SpaceHeight(20),
+          const SpaceHeight(16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 elevation: 0,
               ),
@@ -263,11 +201,11 @@ class _LeavePageState extends State<LeavePage> {
                   }
                 });
               },
-              icon: const Icon(Icons.add_circle_outline_rounded),
+              icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
               label: Text(
-                'Apply for Leave',
+                'Ajukan Cuti',
                 style: GoogleFonts.poppins(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -283,134 +221,103 @@ class _LeavePageState extends State<LeavePage> {
     final statusColor = _statusColor(leave.status);
     final dateRange =
         '${_formatDate(leave.startDate)} - ${_formatDate(leave.endDate)}';
-    final leaveType = leave.leaveType?.name ?? 'Unknown Leave';
-    final approver = leave.approver?.name ?? 'Awaiting assignment';
+    final leaveType = leave.leaveType?.name ?? 'Tipe Cuti Tidak Diketahui';
+    final approver = leave.approver?.name ?? 'Menunggu penugasan';
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 10),
-          ),
-        ],
-        border: Border.all(color: AppColors.light.withOpacity(0.4)),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header: Leave Type and Status
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF4facfe), Color(0xFF00f2fe)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Icon(
-                  Icons.beach_access_rounded,
-                  color: Colors.white,
-                  size: 28,
-                ),
-              ),
-              const SpaceWidth(16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                leaveType,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.black,
-                                ),
-                              ),
-                              const SpaceHeight(4),
-                              Text(
-                                dateRange,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 13,
-                                  color: AppColors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.12),
-                            borderRadius: BorderRadius.circular(16),
-                            border:
-                                Border.all(color: statusColor.withOpacity(0.3)),
-                          ),
-                          child: Text(
-                            statusLabel,
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: statusColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SpaceHeight(16),
-                    _buildInfoRow(
-                      icon: Icons.timelapse_rounded,
-                      label: 'Total Days',
-                      value:
-                          '${leave.totalDays ?? 0} day${(leave.totalDays ?? 0) == 1 ? '' : 's'}',
-                    ),
-                    const SpaceHeight(12),
-                    if ((leave.reason ?? '').isNotEmpty)
-                      _buildInfoRow(
-                        icon: Icons.notes_rounded,
-                        label: 'Reason',
-                        value: leave.reason!,
+                    Text(
+                      leaveType,
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
-                    if ((leave.reason ?? '').isNotEmpty) const SpaceHeight(12),
-                    _buildInfoRow(
-                      icon: Icons.verified_user_rounded,
-                      label: 'Approver',
-                      value: approver,
                     ),
-                    if (leave.approvedAt != null) const SpaceHeight(12),
-                    if (leave.approvedAt != null)
-                      _buildInfoRow(
-                        icon: Icons.event_available_rounded,
-                        label: 'Approved At',
-                        value: _formatDate(leave.approvedAt),
+                    const SpaceHeight(4),
+                    Text(
+                      dateRange,
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
                       ),
-                    if ((leave.attachmentUrl ?? '').isNotEmpty)
-                      const SpaceHeight(12),
-                    if ((leave.attachmentUrl ?? '').isNotEmpty)
-                      _buildAttachmentButton(leave.attachmentUrl!),
+                    ),
                   ],
                 ),
               ),
+              const SpaceWidth(12),
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: statusColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SpaceWidth(6),
+                  Text(
+                    statusLabel,
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: statusColor,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
+          const SpaceHeight(12),
+          const Divider(height: 1, color: AppColors.divider),
+          const SpaceHeight(12),
+          // Details
+          _buildInfoRow(
+            icon: Icons.calendar_today_rounded,
+            label: 'Durasi',
+            value: '${leave.totalDays ?? 0} hari',
+          ),
+          if ((leave.reason ?? '').isNotEmpty) const SpaceHeight(12),
+          if ((leave.reason ?? '').isNotEmpty)
+            _buildInfoRow(
+              icon: Icons.notes_rounded,
+              label: 'Alasan',
+              value: leave.reason!,
+            ),
+          const SpaceHeight(12),
+          _buildInfoRow(
+            icon: Icons.person_outline_rounded,
+            label: 'Penyetuju',
+            value: approver,
+          ),
+          if (leave.approvedAt != null) const SpaceHeight(12),
+          if (leave.approvedAt != null)
+            _buildInfoRow(
+              icon: Icons.check_circle_outline_rounded,
+              label: 'Disetujui',
+              value: _formatDate(leave.approvedAt),
+            ),
+          if ((leave.attachmentUrl ?? '').isNotEmpty) const SpaceHeight(12),
+          if ((leave.attachmentUrl ?? '').isNotEmpty)
+            _buildAttachmentButton(leave.attachmentUrl!),
         ],
       ),
     );
@@ -424,19 +331,12 @@ class _LeavePageState extends State<LeavePage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.08),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            icon,
-            color: AppColors.primary,
-            size: 18,
-          ),
+        Icon(
+          icon,
+          color: AppColors.textSecondary,
+          size: 16,
         ),
-        const SpaceWidth(12),
+        const SpaceWidth(8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -444,17 +344,17 @@ class _LeavePageState extends State<LeavePage> {
               Text(
                 label,
                 style: GoogleFonts.poppins(
-                  fontSize: 12,
-                  color: AppColors.grey,
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
                 ),
               ),
-              const SpaceHeight(4),
+              const SpaceHeight(2),
               Text(
                 value,
                 style: GoogleFonts.poppins(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.black,
+                  color: AppColors.textPrimary,
                 ),
               ),
             ],
@@ -475,40 +375,26 @@ class _LeavePageState extends State<LeavePage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.inbox_rounded,
-              color: AppColors.primary,
-              size: 48,
-            ),
+          Icon(
+            Icons.inbox_rounded,
+            color: AppColors.textDisabled,
+            size: 48,
           ),
           const SpaceHeight(16),
           Text(
-            'No leave records yet',
+            'Belum Ada Data Cuti',
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: AppColors.black,
+              color: AppColors.textPrimary,
             ),
           ),
           const SpaceHeight(8),
           Text(
-            'Submit a leave request to see it here.',
+            'Ajukan cuti untuk melihatnya di sini',
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: AppColors.grey,
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -517,9 +403,9 @@ class _LeavePageState extends State<LeavePage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
             onPressed: () async {
@@ -528,7 +414,7 @@ class _LeavePageState extends State<LeavePage> {
               });
             },
             child: Text(
-              'Apply for Leave',
+              'Ajukan Cuti',
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
               ),
@@ -546,34 +432,38 @@ class _LeavePageState extends State<LeavePage> {
         children: [
           Icon(
             Icons.error_outline_rounded,
-            color: AppColors.red.withOpacity(0.9),
+            color: AppColors.error,
             size: 48,
           ),
           const SpaceHeight(16),
           Text(
-            'Something went wrong',
+            'Terjadi Kesalahan',
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
             ),
           ),
           const SpaceHeight(8),
-          Text(
-            message,
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: AppColors.grey,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(
+              message,
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
           ),
           const SpaceHeight(20),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
             onPressed: () {
@@ -582,7 +472,7 @@ class _LeavePageState extends State<LeavePage> {
                   .add(const GetAllLeavesEvent.getAllLeaves());
             },
             child: Text(
-              'Retry',
+              'Coba Lagi',
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w600,
               ),
@@ -601,20 +491,26 @@ class _LeavePageState extends State<LeavePage> {
   }
 
   String _statusLabel(String? status) {
-    if (status == null || status.isEmpty) {
-      return 'Unknown';
+    switch (status?.toLowerCase()) {
+      case 'approved':
+        return 'Disetujui';
+      case 'rejected':
+        return 'Ditolak';
+      case 'pending':
+        return 'Menunggu';
+      default:
+        return 'Tidak Diketahui';
     }
-    return status[0].toUpperCase() + status.substring(1);
   }
 
   Color _statusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return AppColors.green;
+        return AppColors.success;
       case 'rejected':
-        return AppColors.red;
+        return AppColors.error;
       case 'pending':
-        return const Color(0xFFFFB020);
+        return AppColors.warning;
       default:
         return AppColors.primary;
     }
@@ -635,37 +531,22 @@ class _LeavePageState extends State<LeavePage> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(8),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              AppColors.primary.withValues(alpha: 0.1),
-              AppColors.primary.withValues(alpha: 0.05),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.primary.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.3),
-            width: 1.5,
+            color: AppColors.primary.withOpacity(0.2),
           ),
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                isImage ? Icons.image_rounded : Icons.picture_as_pdf_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
+            Icon(
+              isImage ? Icons.image_rounded : Icons.picture_as_pdf_rounded,
+              color: AppColors.primary,
+              size: 20,
             ),
             const SpaceWidth(12),
             Expanded(
@@ -673,19 +554,19 @@ class _LeavePageState extends State<LeavePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Attachment',
+                    'Lampiran',
                     style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      color: AppColors.grey,
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SpaceHeight(2),
                   Text(
                     fileName,
                     style: GoogleFonts.poppins(
-                      fontSize: 14,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.black,
+                      color: AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -694,17 +575,10 @@ class _LeavePageState extends State<LeavePage> {
               ),
             ),
             const SpaceWidth(8),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.visibility_rounded,
-                color: AppColors.primary,
-                size: 20,
-              ),
+            Icon(
+              Icons.visibility_rounded,
+              color: AppColors.primary,
+              size: 18,
             ),
           ],
         ),

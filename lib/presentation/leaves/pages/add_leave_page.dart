@@ -114,7 +114,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
                   ),
                 ),
                 Text(
-                  'Choose Attachment',
+                  'Pilih Lampiran',
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -134,11 +134,11 @@ class _AddLeavePageState extends State<AddLeavePage> {
                     ),
                   ),
                   title: Text(
-                    'Gallery',
+                    'Galeri',
                     style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(
-                    'Pick an image from gallery',
+                    'Pilih gambar dari galeri',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: AppColors.grey,
@@ -163,11 +163,11 @@ class _AddLeavePageState extends State<AddLeavePage> {
                     ),
                   ),
                   title: Text(
-                    'Camera',
+                    'Kamera',
                     style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(
-                    'Take a photo with camera',
+                    'Ambil foto dengan kamera',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: AppColors.grey,
@@ -192,11 +192,11 @@ class _AddLeavePageState extends State<AddLeavePage> {
                     ),
                   ),
                   title: Text(
-                    'Document',
+                    'Dokumen',
                     style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(
-                    'Pick a PDF or Word document',
+                    'Pilih file PDF atau Word',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                       color: AppColors.grey,
@@ -229,7 +229,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
   }
 
   String formatDisplayDate(DateTime date) {
-    final dateFormatter = DateFormat('dd MMM yyyy');
+    final dateFormatter = DateFormat('dd MMM yyyy', 'id_ID');
     return dateFormatter.format(date);
   }
 
@@ -259,7 +259,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Please fill in all required fields',
+            'Mohon lengkapi semua field yang wajib diisi',
             style: GoogleFonts.poppins(),
           ),
           backgroundColor: AppColors.red,
@@ -270,9 +270,9 @@ class _AddLeavePageState extends State<AddLeavePage> {
 
     // Parse the display dates back to DateTime for formatting
     final startDateParsed =
-        DateFormat('dd MMM yyyy').parse(startDateController.text);
+        DateFormat('dd MMM yyyy', 'id_ID').parse(startDateController.text);
     final endDateParsed =
-        DateFormat('dd MMM yyyy').parse(endDateController.text);
+        DateFormat('dd MMM yyyy', 'id_ID').parse(endDateController.text);
 
     // Buat DateTime baru dengan komponen yang sama untuk menghindari timezone issue
     final startDate = DateTime(
@@ -294,6 +294,26 @@ class _AddLeavePageState extends State<AddLeavePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          'Ajukan Cuti',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
       body: BlocListener<CreateLeaveBloc, CreateLeaveState>(
         listener: (context, state) {
           state.when(
@@ -324,112 +344,32 @@ class _AddLeavePageState extends State<AddLeavePage> {
             },
           );
         },
-        child: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.4, 1.0],
-              colors: [
-                Color(0xFF1e3c72),
-                Color(0xFF2a5298),
-                Colors.white,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                _buildHeader(context),
-                Expanded(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 24),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(32),
-                        topRight: Radius.circular(32),
-                      ),
-                    ),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildSectionTitle('Leave Type'),
-                          const SpaceHeight(12),
-                          _buildLeaveTypeSelector(),
-                          const SpaceHeight(24),
-                          _buildSectionTitle('Date Range'),
-                          const SpaceHeight(12),
-                          _buildDateFields(context),
-                          const SpaceHeight(24),
-                          _buildSectionTitle('Reason'),
-                          const SpaceHeight(12),
-                          _buildReasonField(),
-                          const SpaceHeight(24),
-                          _buildSectionTitle('Attachment (Optional)'),
-                          const SpaceHeight(12),
-                          _buildAttachmentField(),
-                          const SpaceHeight(32),
-                          _buildSubmitButton(),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSectionTitle('Tipe Cuti'),
+              const SpaceHeight(12),
+              _buildLeaveTypeSelector(),
+              const SpaceHeight(24),
+              _buildSectionTitle('Rentang Tanggal'),
+              const SpaceHeight(12),
+              _buildDateFields(context),
+              const SpaceHeight(24),
+              _buildSectionTitle('Alasan'),
+              const SpaceHeight(12),
+              _buildReasonField(),
+              const SpaceHeight(24),
+              _buildSectionTitle('Lampiran (Opsional)'),
+              const SpaceHeight(12),
+              _buildAttachmentField(),
+              const SpaceHeight(32),
+              _buildSubmitButton(),
+              const SpaceHeight(16),
+            ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SpaceWidth(16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Apply for Leave',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  'Submit your leave request',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -438,9 +378,9 @@ class _AddLeavePageState extends State<AddLeavePage> {
     return Text(
       title,
       style: GoogleFonts.poppins(
-        fontSize: 16,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: AppColors.black,
+        color: AppColors.textPrimary,
       ),
     );
   }
@@ -467,12 +407,11 @@ class _AddLeavePageState extends State<AddLeavePage> {
               });
             }
             return Container(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.light.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: AppColors.light.withValues(alpha: 0.5)),
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.divider),
               ),
               child: Column(
                 children: leaveTypes.map((type) {
@@ -486,37 +425,29 @@ class _AddLeavePageState extends State<AddLeavePage> {
                           selectedLeaveTypeId = type.id;
                         });
                       },
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primary.withValues(alpha: 0.12)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                              ? AppColors.primary.withOpacity(0.05)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isSelected
                                 ? AppColors.primary
-                                : AppColors.light.withValues(alpha: 0.5),
-                            width: isSelected ? 2 : 1,
+                                : AppColors.divider,
+                            width: isSelected ? 1.5 : 1,
                           ),
                         ),
                         child: Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.light.withValues(alpha: 0.5),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                icon,
-                                color:
-                                    isSelected ? Colors.white : AppColors.grey,
-                                size: 20,
-                              ),
+                            Icon(
+                              icon,
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                              size: 20,
                             ),
                             const SpaceWidth(12),
                             Expanded(
@@ -524,23 +455,23 @@ class _AddLeavePageState extends State<AddLeavePage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    type.name ?? 'Unknown',
+                                    type.name ?? 'Tidak Diketahui',
                                     style: GoogleFonts.poppins(
-                                      fontSize: 14,
+                                      fontSize: 13,
                                       fontWeight: isSelected
                                           ? FontWeight.w600
                                           : FontWeight.w500,
                                       color: isSelected
                                           ? AppColors.primary
-                                          : AppColors.black,
+                                          : AppColors.textPrimary,
                                     ),
                                   ),
                                   if (type.quotaDays != null)
                                     Text(
-                                      '${type.quotaDays} days quota',
+                                      'Kuota ${type.quotaDays} hari',
                                       style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        color: AppColors.grey,
+                                        fontSize: 11,
+                                        color: AppColors.textSecondary,
                                       ),
                                     ),
                                 ],
@@ -550,7 +481,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
                               const Icon(
                                 Icons.check_circle_rounded,
                                 color: AppColors.primary,
-                                size: 24,
+                                size: 20,
                               ),
                           ],
                         ),
@@ -585,8 +516,9 @@ class _AddLeavePageState extends State<AddLeavePage> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.light.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: const Center(
         child: CircularProgressIndicator(),
@@ -598,13 +530,14 @@ class _AddLeavePageState extends State<AddLeavePage> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.light.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Center(
         child: Text(
-          'No leave types available',
-          style: GoogleFonts.poppins(color: AppColors.grey),
+          'Tidak ada tipe cuti tersedia',
+          style: GoogleFonts.poppins(color: AppColors.textSecondary),
         ),
       ),
     );
@@ -614,15 +547,16 @@ class _AddLeavePageState extends State<AddLeavePage> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.red.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.error.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.error.withOpacity(0.2)),
       ),
       child: Column(
         children: [
           Text(
-            'Failed to load leave types',
+            'Gagal memuat tipe cuti',
             style: GoogleFonts.poppins(
-              color: AppColors.red,
+              color: AppColors.error,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -630,7 +564,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
           Text(
             message,
             style: GoogleFonts.poppins(
-              color: AppColors.grey,
+              color: AppColors.textSecondary,
               fontSize: 12,
             ),
             textAlign: TextAlign.center,
@@ -647,16 +581,16 @@ class _AddLeavePageState extends State<AddLeavePage> {
           child: _buildDateField(
             context,
             controller: startDateController,
-            label: 'Start Date',
+            label: 'Tanggal Mulai',
             icon: Icons.event_rounded,
           ),
         ),
-        const SpaceWidth(16),
+        const SpaceWidth(12),
         Expanded(
           child: _buildDateField(
             context,
             controller: endDateController,
-            label: 'End Date',
+            label: 'Tanggal Selesai',
             icon: Icons.event_available_rounded,
           ),
         ),
@@ -677,27 +611,30 @@ class _AddLeavePageState extends State<AddLeavePage> {
           controller: controller,
           readOnly: true,
           onTap: () => _selectDate(context, controller),
-          style: GoogleFonts.poppins(fontSize: 14),
+          style: GoogleFonts.poppins(fontSize: 13),
           decoration: InputDecoration(
             labelText: label,
             labelStyle: GoogleFonts.poppins(
-              fontSize: 14,
-              color: AppColors.grey,
+              fontSize: 12,
+              color: AppColors.textSecondary,
             ),
-            prefixIcon: Icon(icon, color: AppColors.primary),
+            prefixIcon: Icon(icon, color: AppColors.primary, size: 20),
             filled: true,
-            fillColor: AppColors.light.withOpacity(0.3),
+            fillColor: AppColors.white,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.light.withOpacity(0.5)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.divider),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.light.withOpacity(0.5)),
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.divider),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.primary, width: 2),
+              borderRadius: BorderRadius.circular(8),
+              borderSide:
+                  const BorderSide(color: AppColors.primary, width: 1.5),
             ),
           ),
         ),
@@ -709,26 +646,27 @@ class _AddLeavePageState extends State<AddLeavePage> {
     return TextField(
       controller: reasonController,
       maxLines: 4,
-      style: GoogleFonts.poppins(fontSize: 14),
+      style: GoogleFonts.poppins(fontSize: 13),
       decoration: InputDecoration(
-        hintText: 'Explain the reason for your leave request...',
+        hintText: 'Jelaskan alasan pengajuan cuti Anda...',
         hintStyle: GoogleFonts.poppins(
-          fontSize: 14,
-          color: AppColors.grey.withOpacity(0.6),
+          fontSize: 12,
+          color: AppColors.textSecondary.withOpacity(0.6),
         ),
         filled: true,
-        fillColor: AppColors.light.withOpacity(0.3),
+        fillColor: AppColors.white,
+        contentPadding: const EdgeInsets.all(12),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.light.withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.divider),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: AppColors.light.withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.divider),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
       ),
     );
@@ -740,53 +678,46 @@ class _AddLeavePageState extends State<AddLeavePage> {
       children: [
         InkWell(
           onTap: _showAttachmentOptions,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.light.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.light.withValues(alpha: 0.5)),
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.divider),
             ),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.attachment_rounded,
-                    color: AppColors.primary,
-                    size: 24,
-                  ),
+                Icon(
+                  Icons.attachment_rounded,
+                  color: AppColors.primary,
+                  size: 20,
                 ),
-                const SpaceWidth(16),
+                const SpaceWidth(12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        selectedFileName ?? 'No file selected',
+                        selectedFileName ?? 'Tidak ada file dipilih',
                         style: GoogleFonts.poppins(
-                          fontSize: 14,
+                          fontSize: 13,
                           fontWeight: selectedFileName != null
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: selectedFileName != null
-                              ? AppColors.black
-                              : AppColors.grey,
+                              ? AppColors.textPrimary
+                              : AppColors.textSecondary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SpaceHeight(4),
+                      const SpaceHeight(2),
                       Text(
-                        'Tap to choose file (Image or PDF)',
+                        'Ketuk untuk memilih file (Gambar atau PDF)',
                         style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: AppColors.grey.withValues(alpha: 0.8),
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
@@ -796,7 +727,8 @@ class _AddLeavePageState extends State<AddLeavePage> {
                   IconButton(
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: AppColors.red,
+                      color: AppColors.error,
+                      size: 20,
                     ),
                     onPressed: () {
                       setState(() {
@@ -809,6 +741,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
                   const Icon(
                     Icons.cloud_upload_rounded,
                     color: AppColors.primary,
+                    size: 20,
                   ),
               ],
             ),
@@ -817,7 +750,7 @@ class _AddLeavePageState extends State<AddLeavePage> {
         if (selectedFile != null && _isImageFile(selectedFileName!)) ...[
           const SpaceHeight(12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(8),
             child: Image.file(
               selectedFile!,
               height: 150,
@@ -848,9 +781,9 @@ class _AddLeavePageState extends State<AddLeavePage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(8),
               ),
               elevation: 0,
             ),
@@ -865,9 +798,9 @@ class _AddLeavePageState extends State<AddLeavePage> {
                     ),
                   )
                 : Text(
-                    'Submit Leave Request',
+                    'Ajukan Cuti',
                     style: GoogleFonts.poppins(
-                      fontSize: 16,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

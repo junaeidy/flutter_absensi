@@ -50,8 +50,7 @@ class LeaveStatusInfo {
 
   String toJson() => json.encode(toMap());
 
-  factory LeaveStatusInfo.fromMap(Map<String, dynamic> json) =>
-      LeaveStatusInfo(
+  factory LeaveStatusInfo.fromMap(Map<String, dynamic> json) => LeaveStatusInfo(
         id: json['id'],
         leaveType: json['leave_type'],
         startDate: json['start_date'],

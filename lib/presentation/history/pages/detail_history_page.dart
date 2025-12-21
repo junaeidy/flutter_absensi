@@ -150,7 +150,7 @@ class _DetailHistoryPageState extends State<DetailHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dateFormatter = DateFormat('EEEE, dd MMMM yyyy');
+    final dateFormatter = DateFormat('EEEE, dd MMMM yyyy', 'id_ID');
     final statusColor = _getStatusColor(widget.attendance.status);
     final statusLabel = _getStatusLabel(widget.attendance.status);
 
@@ -187,479 +187,301 @@ class _DetailHistoryPageState extends State<DetailHistoryPage> {
         : const LatLng(-6.2088, 106.8456); // Default to Jakarta
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: CustomScrollView(
-        controller: _scrollController,
-        slivers: [
-          // App Bar
-          SliverAppBar(
-            expandedHeight: 200.0,
-            floating: false,
-            pinned: true,
-            backgroundColor:
-                _isScrolled ? Colors.white : const Color(0xFF1e3c72),
-            foregroundColor: _isScrolled ? Colors.black : Colors.white,
-            elevation: _isScrolled ? 2 : 0,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(
-                'Attendance Detail',
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 18,
-                  color: _isScrolled ? Colors.black : Colors.white,
-                ),
-              ),
-              background: Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF1e3c72),
-                      Color(0xFF2a5298),
-                    ],
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    _getStatusIcon(widget.attendance.status),
-                    size: 80,
-                    color: Colors.white.withOpacity(0.3),
-                  ),
-                ),
-              ),
-            ),
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_rounded,
-                color: _isScrolled ? Colors.black : Colors.white,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          'Detail Absensi',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
-
-          // Content
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
+        ),
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Date and Status Card
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.divider),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Date Card
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: statusColor.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.calendar_today_rounded,
-                                color: statusColor,
-                                size: 24,
-                              ),
-                            ),
-                            const SpaceWidth(16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    dateFormatter.format(
-                                        widget.attendance.date ??
-                                            DateTime.now()),
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.black,
-                                    ),
-                                  ),
-                                  const SpaceHeight(4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: statusColor.withOpacity(0.12),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: statusColor.withOpacity(0.3),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      statusLabel,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: statusColor,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                  Text(
+                    dateFormatter
+                        .format(widget.attendance.date ?? DateTime.now()),
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
                     ),
                   ),
-
-                  const SpaceHeight(20),
-
-                  // Unified Card with Time Records + Map + Location
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
+                  const SpaceHeight(8),
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: statusColor,
+                          shape: BoxShape.circle,
                         ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Time Records Section
-                        Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildCompactTimeInfo(
-                                      'Check In',
-                                      widget.attendance.timeIn ?? '-',
-                                      Icons.login_rounded,
-                                      AppColors.green,
-                                    ),
-                                  ),
-                                  const SpaceWidth(12),
-                                  Expanded(
-                                    child: _buildCompactTimeInfo(
-                                      'Check Out',
-                                      widget.attendance.timeOut ?? '-',
-                                      Icons.logout_rounded,
-                                      AppColors.red,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // Late/Early Leave Info (compact)
-                              if ((widget.attendance.lateMinutes ?? 0) > 0 ||
-                                  (widget.attendance.earlyLeaveMinutes ?? 0) >
-                                      0) ...[
-                                const SpaceHeight(12),
-                                Row(
-                                  children: [
-                                    if ((widget.attendance.lateMinutes ?? 0) >
-                                        0)
-                                      Expanded(
-                                        child: _buildCompactInfoChip(
-                                          'Late',
-                                          '${widget.attendance.lateMinutes} min',
-                                          Icons.schedule_rounded,
-                                          Colors.red,
-                                        ),
-                                      ),
-                                    if ((widget.attendance.lateMinutes ?? 0) >
-                                            0 &&
-                                        (widget.attendance.earlyLeaveMinutes ??
-                                                0) >
-                                            0)
-                                      const SpaceWidth(8),
-                                    if ((widget.attendance.earlyLeaveMinutes ??
-                                            0) >
-                                        0)
-                                      Expanded(
-                                        child: _buildCompactInfoChip(
-                                          'Early Leave',
-                                          '${widget.attendance.earlyLeaveMinutes} min',
-                                          Icons.timelapse_rounded,
-                                          Colors.orange,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ],
-                          ),
+                      ),
+                      const SpaceWidth(6),
+                      Text(
+                        statusLabel,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: statusColor,
                         ),
-
-                        // Map Section
-                        if (hasCheckinLocation || hasCheckoutLocation) ...[
-                          const Divider(height: 1),
-                          ClipRRect(
-                            child: SizedBox(
-                              height: 200,
-                              child: FlutterMap(
-                                options: MapOptions(
-                                  initialCenter: mapCenter,
-                                  initialZoom: 15.0,
-                                ),
-                                children: [
-                                  TileLayer(
-                                    urlTemplate:
-                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName:
-                                        'com.jagoflutter.hris',
-                                  ),
-                                  MarkerLayer(
-                                    markers: [
-                                      if (hasCheckinLocation)
-                                        Marker(
-                                          width: 70.0,
-                                          height: 70.0,
-                                          point: LatLng(latIn, lonIn),
-                                          child: Column(
-                                            children: [
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 6,
-                                                  vertical: 2,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.green,
-                                                  borderRadius:
-                                                      BorderRadius.circular(6),
-                                                ),
-                                                child: Text(
-                                                  'In',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 9,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-                                              const Icon(
-                                                Icons.location_on,
-                                                color: AppColors.green,
-                                                size: 32,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      if (hasCheckoutLocation)
-                                        Marker(
-                                          width: 70.0,
-                                          height: 70.0,
-                                          point: LatLng(latOut, lonOut),
-                                          child: Column(
-                                            children: [
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  horizontal: 6,
-                                                  vertical: 2,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.red,
-                                                  borderRadius:
-                                                      BorderRadius.circular(6),
-                                                ),
-                                                child: Text(
-                                                  'Out',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 9,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ),
-                                              const Icon(
-                                                Icons.location_on,
-                                                color: AppColors.red,
-                                                size: 32,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-
-                          // Address Section
-                          if (_checkinAddress != null ||
-                              _checkoutAddress != null ||
-                              _isLoadingCheckinAddress ||
-                              _isLoadingCheckoutAddress)
-                            Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (hasCheckinLocation) ...[
-                                    _buildCompactAddressInfo(
-                                      'Check In',
-                                      _checkinAddress,
-                                      _isLoadingCheckinAddress,
-                                      AppColors.green,
-                                    ),
-                                    if (hasCheckoutLocation)
-                                      const SpaceHeight(10),
-                                  ],
-                                  if (hasCheckoutLocation)
-                                    _buildCompactAddressInfo(
-                                      'Check Out',
-                                      _checkoutAddress,
-                                      _isLoadingCheckoutAddress,
-                                      AppColors.red,
-                                    ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-
-                  const SpaceHeight(20),
-
-                  const SpaceHeight(40),
                 ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildCompactTimeInfo(
-      String label, String time, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
-          const SpaceWidth(8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 10,
-                    color: color.withOpacity(0.7),
+            const SpaceHeight(12),
+
+            // Time Info Card
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildTimeInfo(
+                          'Masuk',
+                          widget.attendance.timeIn ?? '-',
+                          Icons.login_rounded,
+                          AppColors.attendanceIn,
+                        ),
+                      ),
+                      const SpaceWidth(12),
+                      Expanded(
+                        child: _buildTimeInfo(
+                          'Keluar',
+                          widget.attendance.timeOut ?? '-',
+                          Icons.logout_rounded,
+                          AppColors.attendanceOut,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SpaceHeight(2),
-                Text(
-                  time,
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
-              ],
+                  if ((widget.attendance.lateMinutes ?? 0) > 0 ||
+                      (widget.attendance.earlyLeaveMinutes ?? 0) > 0) ...[
+                    const SpaceHeight(12),
+                    const Divider(height: 1, color: AppColors.divider),
+                    const SpaceHeight(12),
+                    Row(
+                      children: [
+                        if ((widget.attendance.lateMinutes ?? 0) > 0)
+                          Expanded(
+                            child: _buildLateInfo(
+                              'Terlambat',
+                              '${widget.attendance.lateMinutes} menit',
+                              Icons.schedule_rounded,
+                              AppColors.warning,
+                            ),
+                          ),
+                        if ((widget.attendance.lateMinutes ?? 0) > 0 &&
+                            (widget.attendance.earlyLeaveMinutes ?? 0) > 0)
+                          const SpaceWidth(12),
+                        if ((widget.attendance.earlyLeaveMinutes ?? 0) > 0)
+                          Expanded(
+                            child: _buildLateInfo(
+                              'Pulang Cepat',
+                              '${widget.attendance.earlyLeaveMinutes} menit',
+                              Icons.timelapse_rounded,
+                              AppColors.warning,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildCompactInfoChip(
-      String label, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: color,
-            size: 16,
-          ),
-          const SpaceWidth(6),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 9,
-                    color: color.withOpacity(0.7),
-                  ),
+            const SpaceHeight(12),
+            // Map and Location Card
+            if (hasCheckinLocation || hasCheckoutLocation)
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.divider),
                 ),
-                Text(
-                  value,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(8),
+                        topRight: Radius.circular(8),
+                      ),
+                      child: SizedBox(
+                        height: 200,
+                        child: FlutterMap(
+                          options: MapOptions(
+                            initialCenter: mapCenter,
+                            initialZoom: 15.0,
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'com.sekolahin.app',
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                if (hasCheckinLocation)
+                                  Marker(
+                                    width: 70.0,
+                                    height: 70.0,
+                                    point: LatLng(latIn, lonIn),
+                                    child: Column(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.attendanceIn,
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            'Masuk',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 8,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.location_on,
+                                          color: AppColors.attendanceIn,
+                                          size: 32,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (hasCheckoutLocation)
+                                  Marker(
+                                    width: 70.0,
+                                    height: 70.0,
+                                    point: LatLng(latOut, lonOut),
+                                    child: Column(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.attendanceOut,
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                          ),
+                                          child: Text(
+                                            'Keluar',
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 8,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.location_on,
+                                          color: AppColors.attendanceOut,
+                                          size: 32,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_checkinAddress != null ||
+                        _checkoutAddress != null ||
+                        _isLoadingCheckinAddress ||
+                        _isLoadingCheckoutAddress)
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (hasCheckinLocation) ...[
+                              _buildAddressInfo(
+                                'Lokasi Masuk',
+                                _checkinAddress,
+                                _isLoadingCheckinAddress,
+                                AppColors.attendanceIn,
+                              ),
+                              if (hasCheckoutLocation) const SpaceHeight(12),
+                            ],
+                            if (hasCheckoutLocation)
+                              _buildAddressInfo(
+                                'Lokasi Keluar',
+                                _checkoutAddress,
+                                _isLoadingCheckoutAddress,
+                                AppColors.attendanceOut,
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompactAddressInfo(
-      String label, String? address, bool isLoading, Color color) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            Icons.location_on,
-            color: color,
-            size: 16,
-          ),
+              ),
+          ],
         ),
-        const SpaceWidth(10),
+      ),
+    );
+  }
+
+  Widget _buildTimeInfo(String label, String time, IconData icon, Color color) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          color: color,
+          size: 16,
+        ),
+        const SpaceWidth(8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,57 +490,114 @@ class _DetailHistoryPageState extends State<DetailHistoryPage> {
                 label,
                 style: GoogleFonts.poppins(
                   fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SpaceHeight(2),
+              Text(
+                time,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLateInfo(
+      String label, String value, IconData icon, Color color) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          color: color,
+          size: 14,
+        ),
+        const SpaceWidth(6),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              Text(
+                value,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: color,
                 ),
               ),
-              const SpaceHeight(4),
-              if (isLoading)
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 12,
-                      height: 12,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            color.withOpacity(0.6)),
-                      ),
-                    ),
-                    const SpaceWidth(6),
-                    Text(
-                      'Loading...',
-                      style: GoogleFonts.poppins(
-                        fontSize: 11,
-                        color: AppColors.black.withOpacity(0.4),
-                        fontStyle: FontStyle.italic,
-                      ),
-                    ),
-                  ],
-                )
-              else if (address != null)
-                Text(
-                  address,
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppColors.black.withOpacity(0.6),
-                    height: 1.4,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                )
-              else
-                Text(
-                  'Address not available',
-                  style: GoogleFonts.poppins(
-                    fontSize: 11,
-                    color: AppColors.black.withOpacity(0.3),
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildAddressInfo(
+      String label, String? address, bool isLoading, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              Icons.location_on,
+              color: color,
+              size: 14,
+            ),
+            const SpaceWidth(6),
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        const SpaceHeight(6),
+        if (isLoading)
+          Text(
+            'Memuat alamat...',
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+              fontStyle: FontStyle.italic,
+            ),
+          )
+        else if (address != null)
+          Text(
+            address,
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+              height: 1.4,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          )
+        else
+          Text(
+            'Alamat tidak tersedia',
+            style: GoogleFonts.poppins(
+              fontSize: 11,
+              color: AppColors.textDisabled,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
       ],
     );
   }
@@ -739,26 +618,13 @@ class _DetailHistoryPageState extends State<DetailHistoryPage> {
   String _getStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'on_time':
-        return 'On Time';
+        return 'Tepat Waktu';
       case 'late':
-        return 'Late';
+        return 'Terlambat';
       case 'absent':
-        return 'Absent';
+        return 'Tidak Hadir';
       default:
-        return status ?? 'Unknown';
-    }
-  }
-
-  IconData _getStatusIcon(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'on_time':
-        return Icons.check_circle_rounded;
-      case 'late':
-        return Icons.access_time_rounded;
-      case 'absent':
-        return Icons.cancel_rounded;
-      default:
-        return Icons.help_outline_rounded;
+        return status ?? 'Tidak Diketahui';
     }
   }
 }

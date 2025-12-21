@@ -14,8 +14,9 @@ class CompanyResponseModel {
 
   factory CompanyResponseModel.fromMap(Map<String, dynamic> json) =>
       CompanyResponseModel(
-        company:
-            json["company"] == null ? null : Company.fromMap(json["company"]),
+        company: json["company"] == null
+            ? (json["school"] == null ? null : Company.fromMap(json["school"]))
+            : Company.fromMap(json["company"]),
       );
 
   Map<String, dynamic> toMap() => {

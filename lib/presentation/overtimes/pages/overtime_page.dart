@@ -86,110 +86,54 @@ class _OvertimePageState extends State<OvertimePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.35, 1.0],
-            colors: [
-              Color(0xFF1e3c72),
-              Color(0xFF2a5298),
-              Colors.white,
-            ],
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          'Manajemen Lembur',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _refreshData,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      children: [
-                        const SpaceHeight(24),
-                        _buildLeaveStatusBanner(),
-                        _buildOvertimeActions(),
-                        const SpaceHeight(32),
-                        _buildHistorySection(),
-                        const SpaceHeight(24),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
           ),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+      body: RefreshIndicator(
+        onRefresh: _refreshData,
+        color: AppColors.primary,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              _buildLeaveStatusBanner(),
+              const SpaceHeight(16),
+              _buildOvertimeActions(),
+              const SpaceHeight(16),
+              _buildHistorySection(),
+              const SpaceHeight(24),
+            ],
           ),
-          const SpaceWidth(16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Overtime',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  'Manage your overtime records',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildOvertimeActions() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: BlocBuilder<GetOvertimeStatusBloc, GetOvertimeStatusState>(
         builder: (context, state) {
@@ -222,56 +166,93 @@ class _OvertimePageState extends State<OvertimePage> {
         final bool canCheckOut = status == 'in_progress' && !isOnLeave;
         final bool isCompleted = status == 'completed';
 
+        // Determine single primary action
+        String actionLabel = '';
+        Color actionColor = AppColors.primary;
+        IconData actionIcon = Icons.access_time_rounded;
+        VoidCallback? onActionPressed;
+
+        if (canCheckIn) {
+          actionLabel = 'Mulai Lembur';
+          actionColor = AppColors.primary;
+          actionIcon = Icons.login_rounded;
+          onActionPressed = () async {
+            await _checkBackendAndNavigate(() async {
+              final result = await context.push(
+                const CheckInCheckOutOvertimePage(isCheckIn: true),
+              );
+              if (result == true && context.mounted) {
+                _refreshData();
+              }
+            });
+          };
+        } else if (canCheckOut) {
+          actionLabel = 'Akhiri Lembur';
+          actionColor = AppColors.primary;
+          actionIcon = Icons.logout_rounded;
+          onActionPressed = overtimeData != null
+              ? () async {
+                  await _checkBackendAndNavigate(() async {
+                    final result = await context.push(
+                      CheckInCheckOutOvertimePage(
+                        isCheckIn: false,
+                        overtimeId: overtimeData.id,
+                        overtimeData: overtimeData,
+                      ),
+                    );
+                    if (result == true && context.mounted) {
+                      _refreshData();
+                    }
+                  });
+                }
+              : null;
+        } else if (isCompleted) {
+          actionLabel = 'Selesai';
+          actionColor = AppColors.grey;
+          actionIcon = Icons.check_circle_rounded;
+          onActionPressed = null;
+        } else if (isOnLeave) {
+          actionLabel = 'Sedang Cuti';
+          actionColor = AppColors.grey;
+          actionIcon = Icons.event_busy_rounded;
+          onActionPressed = null;
+        }
+
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header Row
             Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.access_time_filled_rounded,
-                    color: Colors.white,
+                    color: AppColors.primary,
                     size: 24,
                   ),
                 ),
                 const SpaceWidth(16),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Overtime Status',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black,
-                        ),
-                      ),
-                      Text(
-                        _getStatusMessage(status),
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: AppColors.grey,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'Status Lembur',
+                    style: GoogleFonts.poppins(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(status).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _getStatusColor(status).withOpacity(0.3),
-                    ),
+                    color: _getStatusColor(status).withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     _getStatusLabel(status),
@@ -284,113 +265,65 @@ class _OvertimePageState extends State<OvertimePage> {
                 ),
               ],
             ),
-            const SpaceHeight(20),
-            const Divider(height: 1),
-            const SpaceHeight(20),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: canCheckIn
-                          ? AppColors.green
-                          : AppColors.grey.withOpacity(0.3),
-                      foregroundColor:
-                          canCheckIn ? Colors.white : AppColors.grey,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: canCheckIn ? 2 : 0,
-                    ),
-                    onPressed: canCheckIn
-                        ? () async {
-                            await _checkBackendAndNavigate(() async {
-                              final result = await context.push(
-                                const CheckInCheckOutOvertimePage(
-                                    isCheckIn: true),
-                              );
-                              if (result == true && context.mounted) {
-                                _refreshData();
-                              }
-                            });
-                          }
-                        : null,
-                    icon: const Icon(Icons.login_rounded, size: 20),
-                    label: Text(
-                      'Check In',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SpaceWidth(12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: canCheckOut
-                          ? AppColors.red
-                          : AppColors.grey.withOpacity(0.3),
-                      foregroundColor:
-                          canCheckOut ? Colors.white : AppColors.grey,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: canCheckOut ? 2 : 0,
-                    ),
-                    onPressed: canCheckOut && overtimeData != null
-                        ? () async {
-                            await _checkBackendAndNavigate(() async {
-                              final result = await context.push(
-                                CheckInCheckOutOvertimePage(
-                                  isCheckIn: false,
-                                  overtimeId: overtimeData.id,
-                                  overtimeData: overtimeData,
-                                ),
-                              );
-                              if (result == true && context.mounted) {
-                                _refreshData();
-                              }
-                            });
-                          }
-                        : null,
-                    icon: const Icon(Icons.logout_rounded, size: 20),
-                    label: Text(
-                      'Check Out',
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            const SpaceHeight(16),
+
+            // Content Section
+            Text(
+              _getStatusMessage(status),
+              style: GoogleFonts.poppins(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
             ),
+
+            // Show start time if in progress
+            if (status == 'in_progress' && overtimeData?.startTime != null) ...[
+              const SpaceHeight(8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.schedule_rounded,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                  const SpaceWidth(8),
+                  Text(
+                    'Mulai: ${overtimeData!.startTime} WIB',
+                    style: GoogleFonts.poppins(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+
+            // Completion message if completed
             if (isCompleted) ...[
               const SpaceHeight(12),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.orange.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.pending_actions_rounded,
                       color: Colors.orange,
-                      size: 20,
+                      size: 18,
                     ),
                     const SpaceWidth(12),
                     Expanded(
                       child: Text(
-                        'Overtime completed, waiting for approval',
+                        'Lembur selesai, menunggu persetujuan',
                         style: GoogleFonts.poppins(
                           fontSize: 12,
                           color: Colors.orange,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -398,6 +331,36 @@ class _OvertimePageState extends State<OvertimePage> {
                 ),
               ),
             ],
+
+            const SpaceHeight(16),
+
+            // Single Primary Action Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: onActionPressed != null
+                      ? actionColor
+                      : AppColors.grey.withOpacity(0.3),
+                  foregroundColor:
+                      onActionPressed != null ? Colors.white : AppColors.grey,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: onActionPressed != null ? 0 : 0,
+                ),
+                onPressed: onActionPressed,
+                icon: Icon(actionIcon, size: 20),
+                label: Text(
+                  actionLabel,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
           ],
         );
       },
@@ -444,33 +407,30 @@ class _OvertimePageState extends State<OvertimePage> {
   }
 
   Widget _buildHistorySection() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'History',
-            style: GoogleFonts.poppins(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.black,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Riwayat Lembur',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
-          const SpaceHeight(16),
-          BlocBuilder<GetOvertimesBloc, GetOvertimesState>(
-            builder: (context, state) {
-              return state.maybeWhen(
-                orElse: () => _buildEmptyHistory(),
-                loading: () => _buildLoadingHistory(),
-                empty: () => _buildNoDataHistory(),
-                error: (message) => _buildErrorHistory(message),
-                loaded: (overtimes) => _buildHistoryList(overtimes),
-              );
-            },
-          ),
-        ],
-      ),
+        ),
+        const SpaceHeight(16),
+        BlocBuilder<GetOvertimesBloc, GetOvertimesState>(
+          builder: (context, state) {
+            return state.maybeWhen(
+              orElse: () => _buildEmptyHistory(),
+              loading: () => _buildLoadingHistory(),
+              empty: () => _buildNoDataHistory(),
+              error: (message) => _buildErrorHistory(message),
+              loaded: (overtimes) => _buildHistoryList(overtimes),
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -478,18 +438,14 @@ class _OvertimePageState extends State<OvertimePage> {
     return Container(
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
-      child: const Center(
-        child: CircularProgressIndicator(),
+      child: Center(
+        child: CircularProgressIndicator(
+          color: AppColors.primary,
+        ),
       ),
     );
   }
@@ -498,38 +454,32 @@ class _OvertimePageState extends State<OvertimePage> {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.history_rounded,
             color: AppColors.primary,
             size: 48,
           ),
           const SpaceHeight(16),
           Text(
-            'No History Yet',
+            'Belum Ada Riwayat',
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: AppColors.black,
+              color: AppColors.textPrimary,
             ),
           ),
           const SpaceHeight(8),
           Text(
-            'Your overtime history will appear here',
+            'Riwayat lembur Anda akan muncul di sini',
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: AppColors.grey,
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -542,38 +492,32 @@ class _OvertimePageState extends State<OvertimePage> {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.inbox_rounded,
-            color: Colors.orange,
+            color: AppColors.warning,
             size: 48,
           ),
           const SpaceHeight(16),
           Text(
-            'No Overtime Records',
+            'Tidak Ada Data Lembur',
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: AppColors.black,
+              color: AppColors.textPrimary,
             ),
           ),
           const SpaceHeight(8),
           Text(
-            'You haven\'t submitted any overtime yet',
+            'Anda belum mengajukan lembur',
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: AppColors.grey,
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -586,30 +530,24 @@ class _OvertimePageState extends State<OvertimePage> {
     return Container(
       padding: const EdgeInsets.all(32),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: AppColors.red,
+            color: AppColors.error,
             size: 48,
           ),
           const SpaceHeight(16),
           Text(
-            'Error Loading History',
+            'Gagal Memuat Riwayat',
             style: GoogleFonts.poppins(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: AppColors.black,
+              color: AppColors.textPrimary,
             ),
           ),
           const SpaceHeight(8),
@@ -617,7 +555,7 @@ class _OvertimePageState extends State<OvertimePage> {
             message,
             style: GoogleFonts.poppins(
               fontSize: 13,
-              color: AppColors.grey,
+              color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -640,22 +578,16 @@ class _OvertimePageState extends State<OvertimePage> {
   }
 
   Widget _buildOvertimeCard(Overtime overtime) {
-    final dateFormatter = DateFormat('EEE, dd MMM yyyy');
+    final dateFormatter = DateFormat('EEE, dd MMM yyyy', 'id_ID');
     final statusColor = _getOvertimeStatusColor(overtime.status);
     final statusLabel = _getOvertimeStatusLabel(overtime.status);
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -666,14 +598,12 @@ class _OvertimePageState extends State<OvertimePage> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [statusColor, statusColor.withOpacity(0.7)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
+                  color: statusColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   _getOvertimeStatusIcon(overtime.status),
-                  color: Colors.white,
+                  color: statusColor,
                   size: 24,
                 ),
               ),
@@ -689,7 +619,7 @@ class _OvertimePageState extends State<OvertimePage> {
                       style: GoogleFonts.poppins(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.black,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SpaceHeight(4),
@@ -699,9 +629,8 @@ class _OvertimePageState extends State<OvertimePage> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.12),
+                        color: statusColor.withOpacity(0.15),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: statusColor.withOpacity(0.3)),
                       ),
                       child: Text(
                         statusLabel,
@@ -724,36 +653,38 @@ class _OvertimePageState extends State<OvertimePage> {
             children: [
               Expanded(
                 child: _buildTimeInfo(
-                  'Start Time',
+                  'Waktu Mulai',
                   overtime.startTime ?? '-',
                   Icons.login_rounded,
-                  AppColors.green,
+                  AppColors.primary,
                 ),
               ),
               const SpaceWidth(16),
               Expanded(
                 child: _buildTimeInfo(
-                  'End Time',
+                  'Waktu Selesai',
                   overtime.endTime ?? '-',
                   Icons.logout_rounded,
-                  AppColors.red,
+                  AppColors.primary,
                 ),
               ),
             ],
           ),
           if (overtime.reason != null && overtime.reason!.isNotEmpty) ...[
             const SpaceHeight(16),
-            _buildInfoRow('Reason', overtime.reason!, Icons.notes_rounded),
+            _buildInfoRow('Alasan', overtime.reason!, Icons.notes_rounded),
           ],
           if (overtime.notes != null && overtime.notes!.isNotEmpty) ...[
             const SpaceHeight(12),
-            _buildInfoRow('Notes', overtime.notes!, Icons.description_rounded),
+            _buildInfoRow(
+                'Catatan', overtime.notes!, Icons.description_rounded),
           ],
           if (overtime.approvedAt != null) ...[
             const SpaceHeight(12),
             _buildInfoRow(
-              'Approved At',
-              DateFormat('dd MMM yyyy, HH:mm').format(overtime.approvedAt!),
+              'Disetujui Pada',
+              DateFormat('dd MMM yyyy, HH:mm', 'id_ID')
+                  .format(overtime.approvedAt!),
               Icons.check_circle_rounded,
             ),
           ],
@@ -767,7 +698,7 @@ class _OvertimePageState extends State<OvertimePage> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
@@ -781,7 +712,8 @@ class _OvertimePageState extends State<OvertimePage> {
                   label,
                   style: GoogleFonts.poppins(
                     fontSize: 11,
-                    color: color.withOpacity(0.7),
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 Text(
@@ -789,7 +721,7 @@ class _OvertimePageState extends State<OvertimePage> {
                   style: GoogleFonts.poppins(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: color,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -804,8 +736,8 @@ class _OvertimePageState extends State<OvertimePage> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.light.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -820,7 +752,7 @@ class _OvertimePageState extends State<OvertimePage> {
                   label,
                   style: GoogleFonts.poppins(
                     fontSize: 11,
-                    color: AppColors.grey,
+                    color: AppColors.textSecondary,
                   ),
                 ),
                 const SpaceHeight(4),
@@ -828,7 +760,7 @@ class _OvertimePageState extends State<OvertimePage> {
                   value,
                   style: GoogleFonts.poppins(
                     fontSize: 13,
-                    color: AppColors.black,
+                    color: AppColors.textPrimary,
                   ),
                 ),
               ],
@@ -842,24 +774,24 @@ class _OvertimePageState extends State<OvertimePage> {
   String _getStatusMessage(String status) {
     switch (status) {
       case 'not_started':
-        return 'Ready to start overtime';
+        return 'Siap untuk mulai lembur';
       case 'in_progress':
-        return 'Overtime in progress';
+        return 'Lembur sedang berlangsung';
       case 'completed':
-        return 'Waiting for approval';
+        return 'Menunggu persetujuan';
       default:
-        return 'Unknown status';
+        return 'Status tidak diketahui';
     }
   }
 
   String _getStatusLabel(String status) {
     switch (status) {
       case 'not_started':
-        return 'Not Started';
+        return 'Belum Mulai';
       case 'in_progress':
-        return 'In Progress';
+        return 'Sedang Berlangsung';
       case 'completed':
-        return 'Completed';
+        return 'Selesai';
       default:
         return status;
     }
@@ -868,9 +800,9 @@ class _OvertimePageState extends State<OvertimePage> {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'not_started':
-        return AppColors.grey;
+        return AppColors.primary; // Soft blue
       case 'in_progress':
-        return Colors.blue;
+        return const Color(0xFF10B981); // Soft green
       case 'completed':
         return Colors.orange;
       default:
@@ -897,22 +829,15 @@ class _OvertimePageState extends State<OvertimePage> {
 
         return Container(
           margin: const EdgeInsets.only(
-            left: 24.0,
-            right: 24.0,
-            bottom: 20.0,
+            bottom: 16.0,
           ),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.primary.withOpacity(0.1),
-                AppColors.primary.withOpacity(0.05),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: AppColors.warning.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppColors.primary.withOpacity(0.3),
-              width: 1.5,
+              color: AppColors.warning,
+              width: 1,
             ),
           ),
           child: Row(
@@ -994,13 +919,13 @@ class _OvertimePageState extends State<OvertimePage> {
   String _getOvertimeStatusLabel(String? status) {
     switch (status?.toLowerCase()) {
       case 'approved':
-        return 'Approved';
+        return 'Disetujui';
       case 'rejected':
-        return 'Rejected';
+        return 'Ditolak';
       case 'pending':
-        return 'Pending';
+        return 'Menunggu';
       default:
-        return status ?? 'Unknown';
+        return status ?? 'Tidak Diketahui';
     }
   }
 

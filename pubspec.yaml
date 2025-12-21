@@ -1,5 +1,5 @@
 name: flutter_absensi_app
-description: "A new Flutter project."
+description: "Sekolahin - Aplikasi Absensi Sekolah"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -136,4 +136,4 @@ flutter_gen:
 flutter_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/icon/play_store_512.png"
+  image_path: "assets/icon/Sekolahin-2.png"

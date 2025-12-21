@@ -14,6 +14,9 @@ class CustomTextField extends StatelessWidget {
   final bool readOnly;
   final int maxLines;
   final TextInputAction? textInputAction;
+  final EdgeInsetsGeometry? contentPadding;
+  final bool? isDense;
+  final bool noBorder;
 
   const CustomTextField({
     super.key,
@@ -28,6 +31,9 @@ class CustomTextField extends StatelessWidget {
     this.readOnly = false,
     this.maxLines = 1,
     this.textInputAction,
+    this.contentPadding,
+    this.isDense,
+    this.noBorder = false,
   });
 
   @override
@@ -56,14 +62,21 @@ class CustomTextField extends StatelessWidget {
           decoration: InputDecoration(
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16.0),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16.0),
-              borderSide: const BorderSide(color: Colors.grey),
-            ),
+            contentPadding: contentPadding,
+            isDense: isDense,
+            border: noBorder
+                ? InputBorder.none
+                : OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16.0),
+                    borderSide: const BorderSide(color: Colors.grey),
+                  ),
+            enabledBorder: noBorder
+                ? InputBorder.none
+                : OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16.0),
+                    borderSide: const BorderSide(color: Colors.grey),
+                  ),
+            focusedBorder: noBorder ? InputBorder.none : null,
             hintText: label,
           ),
         ),

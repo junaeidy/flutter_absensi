@@ -31,7 +31,7 @@ class AttendanceRemoteDatasource {
     }
   }
 
-  Future<Either<String, (bool, bool)>> isCheckedin() async {
+  Future<Either<String, (bool, bool, String?, String?)>> isCheckedin() async {
     final authData = await AuthLocalDatasource().getAuthData();
     final url = Uri.parse('${Variables.baseUrl}/api/is-checkin');
     final response = await http.get(
@@ -45,9 +45,12 @@ class AttendanceRemoteDatasource {
 
     if (response.statusCode == 200) {
       final responseData = jsonDecode(response.body);
+      final attendance = responseData['attendance'];
       return Right((
         responseData['checkedin'] as bool,
-        responseData['checkedout'] as bool
+        responseData['checkedout'] as bool,
+        attendance != null ? attendance['time_in'] as String? : null,
+        attendance != null ? attendance['time_out'] as String? : null,
       ));
     } else {
       return const Left('Failed to get checkedin status');
@@ -200,27 +203,35 @@ class AttendanceRemoteDatasource {
   }
 
   Future<Either<String, AttendanceResponseModel>> getAllAttendances() async {
-    final authData = await AuthLocalDatasource().getAuthData();
-    final url = Uri.parse('${Variables.baseUrl}/api/api-attendances');
-    final response = await http.get(
-      url,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ${authData?.token}',
-      },
-    );
+    try {
+      final authData = await AuthLocalDatasource().getAuthData();
+      final url = Uri.parse('${Variables.baseUrl}/api/api-attendances');
+      final response = await http.get(
+        url,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${authData?.token}',
+        },
+      );
 
-    if (response.statusCode == 200) {
-      return Right(AttendanceResponseModel.fromJson(response.body));
-    } else {
-      try {
-        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-        return Left(
-            decoded['message']?.toString() ?? 'Failed to get attendances');
-      } catch (_) {
-        return const Left('Failed to get attendances');
+      if (response.statusCode == 200) {
+        try {
+          return Right(AttendanceResponseModel.fromJson(response.body));
+        } catch (e) {
+          return Left('Error parsing data: $e');
+        }
+      } else {
+        try {
+          final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+          return Left(
+              decoded['message']?.toString() ?? 'Failed to get attendances');
+        } catch (_) {
+          return Left('Failed to get attendances (${response.statusCode})');
+        }
       }
+    } catch (e) {
+      return Left('Connection error: $e');
     }
   }
 

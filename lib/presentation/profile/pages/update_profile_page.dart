@@ -22,75 +22,16 @@ class UpdateProfilePage extends StatefulWidget {
   State<UpdateProfilePage> createState() => _UpdateProfilePageState();
 }
 
-class _UpdateProfilePageState extends State<UpdateProfilePage>
-    with TickerProviderStateMixin {
+class _UpdateProfilePageState extends State<UpdateProfilePage> {
   TextEditingController? nameController;
   TextEditingController? emailController;
   TextEditingController? phoneController;
   XFile? imageFile;
   AuthResponseModel? authData;
 
-  late AnimationController _fadeController;
-  late AnimationController _slideController;
-  late AnimationController _scaleController;
-
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-  late Animation<double> _scaleAnimation;
-
   @override
   void initState() {
     super.initState();
-
-    // Initialize animations
-    _fadeController = AnimationController(
-      duration: const Duration(milliseconds: 1200),
-      vsync: this,
-    );
-
-    _slideController = AnimationController(
-      duration: const Duration(milliseconds: 1000),
-      vsync: this,
-    );
-
-    _scaleController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeInOut,
-    ));
-
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
-
-    _scaleAnimation = Tween<double>(
-      begin: 0.8,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _scaleController,
-      curve: Curves.easeOutBack,
-    ));
-
-    // Start animations
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (mounted) {
-        _fadeController.forward();
-        _slideController.forward();
-        _scaleController.forward();
-      }
-    });
-
     loadData();
     nameController = TextEditingController(text: widget.user.name ?? '');
     emailController = TextEditingController(text: widget.user.email ?? '');
@@ -107,261 +48,88 @@ class _UpdateProfilePageState extends State<UpdateProfilePage>
     nameController?.dispose();
     emailController?.dispose();
     phoneController?.dispose();
-    _fadeController.dispose();
-    _slideController.dispose();
-    _scaleController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.3, 1.0],
-            colors: [
-              Color(0xFF1e3c72), // Deep professional blue
-              Color(0xFF2a5298), // Professional blue
-              Colors.white,
-            ],
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        title: Text(
+          'Edit Profil',
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Custom App Bar
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: _buildModernAppBar(),
-              ),
-
-              // Form Content
-              Expanded(
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Column(
-                        children: [
-                          const SpaceHeight(20),
-
-                          // Profile Image Section
-                          _buildProfileImageSection(),
-
-                          const SpaceHeight(24),
-
-                          // Form Fields Section
-                          _buildFormFieldsSection(),
-
-                          const SpaceHeight(100), // Space for button
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Update Button
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: Container(
-                  margin: const EdgeInsets.all(20),
-                  child: _buildUpdateButton(),
-                ),
-              ),
-            ],
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
           ),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-    );
-  }
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            // Profile Image Section
+            _buildProfileImageSection(),
+            const SpaceHeight(16),
 
-  Widget _buildModernAppBar() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.2),
-                width: 1,
-              ),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back_ios_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SpaceWidth(16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Edit Profile',
-                  style: GoogleFonts.poppins(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  'Update your personal information',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+            // Form Fields Section
+            _buildFormFieldsSection(),
+            const SpaceHeight(24),
+
+            // Update Button
+            _buildUpdateButton(),
+            const SpaceHeight(16),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildProfileImageSection() {
-    return ScaleTransition(
-      scale: _scaleAnimation,
-      child: Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.camera_alt_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-                const SpaceWidth(16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Profile Picture',
-                        style: GoogleFonts.poppins(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey[800],
-                        ),
-                      ),
-                      Text(
-                        'Upload or update your profile photo',
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SpaceHeight(20),
-            ImagePickerWidget(
-              label: 'Choose Profile Image',
-              onChanged: (file) {
-                if (file == null) {
-                  return;
-                }
-                setState(() {
-                  imageFile = file;
-                });
-              },
-              imageUrl: widget.user.fullImageUrl,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFormFieldsSection() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
+              const Icon(
+                Icons.camera_alt_rounded,
+                color: AppColors.primary,
+                size: 20,
               ),
-              const SpaceWidth(16),
+              const SpaceWidth(12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Personal Details',
+                      'Foto Profil',
                       style: GoogleFonts.poppins(
-                        fontSize: 18,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey[800],
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
-                      'Update your personal information',
+                      'Unggah atau perbarui foto profil Anda',
                       style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        color: Colors.grey[600],
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -369,32 +137,79 @@ class _UpdateProfilePageState extends State<UpdateProfilePage>
               ),
             ],
           ),
-          const SpaceHeight(24),
+          const SpaceHeight(16),
+          ImagePickerWidget(
+            label: 'Pilih Foto Profil',
+            onChanged: (file) {
+              if (file == null) {
+                return;
+              }
+              setState(() {
+                imageFile = file;
+              });
+            },
+            imageUrl: widget.user.fullImageUrl,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormFieldsSection() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.person_outline_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
+              const SpaceWidth(8),
+              Text(
+                'Data Personal',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SpaceHeight(16),
 
           // Name Field
           _buildModernTextField(
             controller: nameController!,
-            label: 'Full Name',
-            hint: 'Enter your full name',
+            label: 'Nama Lengkap',
+            hint: 'Masukkan nama lengkap',
             icon: Icons.person_outline_rounded,
           ),
-          const SpaceHeight(20),
+          const SpaceHeight(16),
 
           // Email Field
           _buildModernTextField(
             controller: emailController!,
-            label: 'Email Address',
-            hint: 'Enter your email address',
+            label: 'Email',
+            hint: 'Masukkan alamat email',
             icon: Icons.email_outlined,
             keyboardType: TextInputType.emailAddress,
           ),
-          const SpaceHeight(20),
+          const SpaceHeight(16),
 
           // Phone Field
           _buildModernTextField(
             controller: phoneController!,
-            label: 'Phone Number',
-            hint: 'Enter your phone number',
+            label: 'No. Telepon',
+            hint: 'Masukkan nomor telepon',
             icon: Icons.phone_outlined,
             keyboardType: TextInputType.phone,
           ),
@@ -416,53 +231,48 @@ class _UpdateProfilePageState extends State<UpdateProfilePage>
         Text(
           label,
           style: GoogleFonts.poppins(
-            fontSize: 14,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Colors.grey[800],
+            color: AppColors.textPrimary,
           ),
         ),
-        const SpaceHeight(8),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[50],
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.grey[200]!,
-              width: 1,
-            ),
+        const SpaceHeight(6),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            color: AppColors.textPrimary,
           ),
-          child: TextFormField(
-            controller: controller,
-            keyboardType: keyboardType,
-            style: GoogleFonts.poppins(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[800],
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: GoogleFonts.poppins(
+              fontSize: 12,
+              color: AppColors.textSecondary.withOpacity(0.6),
             ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: GoogleFonts.poppins(
-                fontSize: 14,
-                color: Colors.grey[500],
-              ),
-              prefixIcon: Container(
-                margin: const EdgeInsets.all(12),
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1e3c72).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: const Color(0xFF1e3c72),
-                ),
-              ),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 16,
-              ),
+            prefixIcon: Icon(
+              icon,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
+            filled: true,
+            fillColor: AppColors.surface,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.divider),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: AppColors.divider),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide:
+                  const BorderSide(color: AppColors.primary, width: 1.5),
             ),
           ),
         ),
@@ -488,17 +298,17 @@ class _UpdateProfilePageState extends State<UpdateProfilePage>
             context.read<GetUserBloc>().add(const GetUserEvent.getUser());
 
             _showModernSnackBar(
-              'Profile updated successfully!',
+              'Profil berhasil diperbarui!',
               Icons.check_circle_rounded,
-              Colors.green,
+              AppColors.success,
             );
             Navigator.of(context).pop(true);
           },
           error: (e) {
             _showModernSnackBar(
-              'Failed to update profile. Please try again.',
+              'Gagal memperbarui profil. Coba lagi.',
               Icons.error_outline_rounded,
-              Colors.red,
+              AppColors.error,
             );
           },
         );
@@ -506,83 +316,74 @@ class _UpdateProfilePageState extends State<UpdateProfilePage>
       builder: (context, state) {
         return state.maybeWhen(
           orElse: () {
-            return Container(
+            return SizedBox(
               width: double.infinity,
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF1e3c72), Color(0xFF3b82c9)],
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  elevation: 0,
                 ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF1e3c72).withOpacity(0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () {
-                    _updateProfile();
-                  },
-                  child: Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.save_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        const SpaceWidth(8),
-                        Text(
-                          'Update Profile',
-                          style: GoogleFonts.poppins(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+                onPressed: () {
+                  _updateProfile();
+                },
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.save_rounded,
+                      size: 18,
                     ),
-                  ),
+                    const SpaceWidth(8),
+                    Text(
+                      'Perbarui Profil',
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
           },
           loading: () {
-            return Container(
+            return SizedBox(
               width: double.infinity,
-              height: 56,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Center(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary.withOpacity(0.6),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  elevation: 0,
+                ),
+                onPressed: null,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(
-                      height: 20,
-                      width: 20,
+                    const SizedBox(
+                      height: 18,
+                      width: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          Colors.grey[600]!,
+                          Colors.white,
                         ),
                       ),
                     ),
                     const SpaceWidth(12),
                     Text(
-                      'Updating...',
+                      'Memperbarui...',
                       style: GoogleFonts.poppins(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey[600],
+                        color: Colors.white,
                       ),
                     ),
                   ],
@@ -598,27 +399,27 @@ class _UpdateProfilePageState extends State<UpdateProfilePage>
   void _updateProfile() {
     if (nameController!.text.trim().isEmpty) {
       _showModernSnackBar(
-        'Please enter your name',
+        'Mohon masukkan nama Anda',
         Icons.warning_rounded,
-        Colors.orange,
+        AppColors.warning,
       );
       return;
     }
 
     if (emailController!.text.trim().isEmpty) {
       _showModernSnackBar(
-        'Please enter your email address',
+        'Mohon masukkan alamat email',
         Icons.warning_rounded,
-        Colors.orange,
+        AppColors.warning,
       );
       return;
     }
 
     if (phoneController!.text.trim().isEmpty) {
       _showModernSnackBar(
-        'Please enter your phone number',
+        'Mohon masukkan nomor telepon',
         Icons.warning_rounded,
-        Colors.orange,
+        AppColors.warning,
       );
       return;
     }

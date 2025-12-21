@@ -186,153 +186,14 @@ class _FaceDetectorViewState extends State<FaceDetectorCheckinPage> {
     _canProcess = false;
     log('🛑 Face detection processing stopped (success dialog)');
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: SingleChildScrollView(
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white,
-                  Colors.green.shade50.withValues(alpha: 0.3),
-                ],
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Success Icon
-                Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.green.shade400, Colors.green.shade600],
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.green.shade300.withValues(alpha: 0.4),
-                        blurRadius: 15,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.check_circle_rounded,
-                    color: Colors.white,
-                    size: 40,
-                  ),
-                ),
-                const SpaceHeight(16),
-
-                // Title
-                Text(
-                  'Wajah Terverifikasi!',
-                  style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1e3c72),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SpaceHeight(6),
-
-                // Subtitle
-                Text(
-                  'Pengenalan wajah berhasil',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey[600],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SpaceHeight(16),
-
-                // Captured Image
-                Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [Colors.green.shade400, Colors.green.shade600],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.green.shade300.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(3),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(13),
-                      color: Colors.white,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Image.memory(
-                      Uint8List.fromList(img.encodeJpg(capturedImage!)),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                const SpaceHeight(16),
-
-                // Description
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: Colors.green.shade200,
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline_rounded,
-                        color: Colors.green.shade700,
-                        size: 18,
-                      ),
-                      const SpaceWidth(8),
-                      Expanded(
-                        child: Text(
-                          'Wajah Anda cocok dengan data yang terdaftar',
-                          style: GoogleFonts.poppins(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.green.shade800,
-                            height: 1.3,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SpaceHeight(20),
-
-                // Continue Button - Handle both Check-In and Check-Out
-                widget.isCheckedIn
-                    ? _buildCheckinButton(dialogContext)
-                    : _buildCheckoutButton(dialogContext),
-              ],
-            ),
-          ),
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (pageContext) => _FaceVerificationResultPage(
+          isSuccess: true,
+          capturedImage: capturedImage!,
+          isCheckedIn: widget.isCheckedIn,
+          latitude: widget.latitude,
+          longitude: widget.longitude,
         ),
       ),
     );
@@ -349,213 +210,14 @@ class _FaceDetectorViewState extends State<FaceDetectorCheckinPage> {
     _canProcess = false;
     log('🛑 Face detection processing stopped (error dialog)');
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: SingleChildScrollView(
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white,
-                  Colors.red.shade50.withValues(alpha: 0.3),
-                ],
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Error Icon
-                Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.red.shade400, Colors.red.shade600],
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.red.shade300.withValues(alpha: 0.4),
-                        blurRadius: 15,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.cancel_rounded,
-                    color: Colors.white,
-                    size: 40,
-                  ),
-                ),
-                const SpaceHeight(16),
-
-                // Title
-                Text(
-                  'Wajah Tidak Cocok',
-                  style: GoogleFonts.poppins(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.red.shade600,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SpaceHeight(6),
-
-                // Subtitle
-                Text(
-                  'Pengenalan wajah gagal',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey[600],
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SpaceHeight(16),
-
-                // Captured Image
-                Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [Colors.red.shade400, Colors.red.shade600],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.red.shade300.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(3),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(13),
-                      color: Colors.white,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Image.memory(
-                      Uint8List.fromList(img.encodeJpg(capturedImage!)),
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-                const SpaceHeight(16),
-
-                // Description with tips
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: Colors.orange.shade200,
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.warning_amber_rounded,
-                            color: Colors.orange.shade700,
-                            size: 18,
-                          ),
-                          const SpaceWidth(8),
-                          Expanded(
-                            child: Text(
-                              'Wajah tidak cocok',
-                              style: GoogleFonts.poppins(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.orange.shade900,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SpaceHeight(8),
-                      Text(
-                        '• Pastikan pencahayaan cukup\n• Posisikan wajah di tengah\n• Wajah terlihat jelas',
-                        style: GoogleFonts.poppins(
-                          fontSize: 10,
-                          color: Colors.orange.shade800,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SpaceHeight(20),
-
-                // Back to Home Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      log('🏠 User clicked back to home');
-                      Navigator.pop(dialogContext); // Close dialog
-                      Navigator.pop(context); // Close face detector page
-                      context.pushReplacement(const MainPage());
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Colors.red.shade500, Colors.red.shade700],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Container(
-                        alignment: Alignment.center,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.home_rounded,
-                              color: Colors.white,
-                              size: 22,
-                            ),
-                            const SpaceWidth(8),
-                            Text(
-                              'Kembali ke Beranda',
-                              style: GoogleFonts.poppins(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (pageContext) => _FaceVerificationResultPage(
+          isSuccess: false,
+          capturedImage: capturedImage!,
+          isCheckedIn: widget.isCheckedIn,
+          latitude: widget.latitude,
+          longitude: widget.longitude,
         ),
       ),
     );
@@ -928,6 +590,451 @@ class _FaceDetectorViewState extends State<FaceDetectorCheckinPage> {
           ),
         );
       },
+    );
+  }
+}
+
+// Full-page Face Verification Result
+class _FaceVerificationResultPage extends StatelessWidget {
+  final bool isSuccess;
+  final img.Image capturedImage;
+  final bool isCheckedIn;
+  final double? latitude;
+  final double? longitude;
+
+  const _FaceVerificationResultPage({
+    required this.isSuccess,
+    required this.capturedImage,
+    required this.isCheckedIn,
+    this.latitude,
+    this.longitude,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_rounded,
+            color: AppColors.textPrimary,
+            size: 20,
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+            Navigator.pop(context);
+          },
+        ),
+        title: Text(
+          'Catat Kehadiran',
+          style: GoogleFonts.inter(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const SpaceHeight(20),
+
+                    // Status Icon
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: (isSuccess ? AppColors.success : AppColors.error)
+                            .withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isSuccess
+                            ? Icons.check_circle_rounded
+                            : Icons.cancel_rounded,
+                        size: 48,
+                        color: isSuccess ? AppColors.success : AppColors.error,
+                      ),
+                    ),
+                    const SpaceHeight(24),
+
+                    // Title
+                    Text(
+                      isSuccess ? 'Verifikasi Berhasil' : 'Wajah Tidak Cocok',
+                      style: GoogleFonts.inter(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SpaceHeight(8),
+
+                    // Subtitle
+                    Text(
+                      isSuccess
+                          ? 'Wajah terdeteksi dan sesuai dengan data'
+                          : 'Pengenalan wajah gagal',
+                      style: GoogleFonts.inter(
+                        fontSize: 14,
+                        color: AppColors.textSecondary,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SpaceHeight(32),
+
+                    // Face Preview Card
+                    Container(
+                      width: 200,
+                      height: 200,
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.divider,
+                          width: 1,
+                        ),
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.memory(
+                          Uint8List.fromList(img.encodeJpg(capturedImage)),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    const SpaceHeight(24),
+
+                    // Info Box
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color:
+                            (isSuccess ? AppColors.success : AppColors.warning)
+                                .withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.divider,
+                          width: 1,
+                        ),
+                      ),
+                      child: isSuccess
+                          ? Row(
+                              children: [
+                                Icon(
+                                  Icons.check_circle_outline_rounded,
+                                  color: AppColors.success,
+                                  size: 20,
+                                ),
+                                const SpaceWidth(12),
+                                Expanded(
+                                  child: Text(
+                                    'Wajah Anda cocok dengan data yang terdaftar',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.warning_amber_rounded,
+                                      color: AppColors.warning,
+                                      size: 20,
+                                    ),
+                                    const SpaceWidth(8),
+                                    Expanded(
+                                      child: Text(
+                                        'Wajah tidak cocok',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SpaceHeight(8),
+                                Text(
+                                  '• Pastikan pencahayaan cukup\n• Posisikan wajah di tengah\n• Wajah terlihat jelas',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Action Button
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                border: Border(
+                  top: BorderSide(
+                    color: AppColors.divider,
+                    width: 1,
+                  ),
+                ),
+              ),
+              child: isSuccess
+                  ? (isCheckedIn
+                      ? _buildCheckinButton(context)
+                      : _buildCheckoutButton(context))
+                  : _buildBackToHomeButton(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCheckinButton(BuildContext context) {
+    return BlocConsumer<CheckinAttendanceBloc, CheckinAttendanceState>(
+      listener: (context, state) {
+        state.when(
+          initial: () {},
+          loading: () {},
+          loaded: (data) {
+            log('✅ Check-in berhasil: ${data.message}');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const AttendanceSuccessPage(
+                  status: 'Datang',
+                ),
+              ),
+              (route) => false,
+            );
+          },
+          error: (message) {
+            log('❌ Check-in error: $message');
+            Navigator.pop(context);
+            context.showError(message);
+          },
+        );
+      },
+      builder: (context, state) {
+        final isLoading = state.maybeWhen(
+          loading: () => true,
+          orElse: () => false,
+        );
+
+        return SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: ElevatedButton(
+            onPressed: isLoading
+                ? null
+                : () {
+                    log('✅ User confirmed face match, processing check-in...');
+                    log('📍 Latitude: $latitude, Longitude: $longitude');
+                    context.read<CheckinAttendanceBloc>().add(
+                          CheckinAttendanceEvent.checkin(
+                            latitude?.toString() ?? '0',
+                            longitude?.toString() ?? '0',
+                          ),
+                        );
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+              disabledBackgroundColor: AppColors.grey.withValues(alpha: 0.3),
+              padding: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              elevation: 0,
+            ),
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(AppColors.white),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.login_rounded,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
+                      const SpaceWidth(8),
+                      Text(
+                        'Lanjutkan Check-In',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCheckoutButton(BuildContext context) {
+    return BlocConsumer<CheckoutAttendanceBloc, CheckoutAttendanceState>(
+      listener: (context, state) {
+        state.when(
+          initial: () {},
+          loading: () {},
+          loaded: (data) {
+            log('✅ Check-out berhasil: ${data.message}');
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const AttendanceSuccessPage(
+                  status: 'Pulang',
+                ),
+              ),
+              (route) => false,
+            );
+          },
+          error: (message) {
+            log('❌ Check-out error: $message');
+            Navigator.pop(context);
+            context.showError(message);
+          },
+        );
+      },
+      builder: (context, state) {
+        final isLoading = state.maybeWhen(
+          loading: () => true,
+          orElse: () => false,
+        );
+
+        return SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: ElevatedButton(
+            onPressed: isLoading
+                ? null
+                : () {
+                    log('✅ User confirmed face match, processing check-out...');
+                    log('📍 Latitude: $latitude, Longitude: $longitude');
+                    context.read<CheckoutAttendanceBloc>().add(
+                          CheckoutAttendanceEvent.checkout(
+                            latitude?.toString() ?? '0',
+                            longitude?.toString() ?? '0',
+                          ),
+                        );
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+              disabledBackgroundColor: AppColors.grey.withValues(alpha: 0.3),
+              padding: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              elevation: 0,
+            ),
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(AppColors.white),
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
+                      const SpaceWidth(8),
+                      Text(
+                        'Lanjutkan Check-Out',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBackToHomeButton(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: ElevatedButton(
+        onPressed: () {
+          log('🏠 User clicked back to home');
+          Navigator.pop(context);
+          Navigator.pop(context);
+          context.pushReplacement(const MainPage());
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.error,
+          foregroundColor: AppColors.white,
+          padding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          elevation: 0,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.home_rounded,
+              color: AppColors.white,
+              size: 20,
+            ),
+            const SpaceWidth(8),
+            Text(
+              'Kembali ke Beranda',
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -60,9 +60,9 @@ class _CameraViewState extends State<CameraViewAttendancePage>
 
   // Head turn detection variables
   bool _isHeadTurnedRight = false;
-  bool _canTakePicture = false;
-  String _instructionMessage = 'Position your face in the center';
-  bool _showingInstruction = true;
+    bool _canTakePicture = false;
+    String _instructionMessage = 'Posisikan wajah di tengah layar';
+    bool _showingInstruction = true;
   bool _isProcessing = true; // Flag to control face detection processing
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
@@ -148,42 +148,20 @@ class _CameraViewState extends State<CameraViewAttendancePage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primary,
         elevation: 0,
-        leading: Container(
-          margin: const EdgeInsets.only(left: 16, top: 8, bottom: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.5),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.2),
-              width: 1,
-            ),
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
+        leading: IconButton(
+          icon:
+              const Icon(Icons.arrow_back_ios_rounded, color: AppColors.white),
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.5),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: Colors.white.withOpacity(0.2),
-              width: 1,
-            ),
-          ),
-          child: Text(
-            widget.title,
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
+        title: Text(
+          widget.title,
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.white,
           ),
         ),
         centerTitle: true,
@@ -226,29 +204,20 @@ class _CameraViewState extends State<CameraViewAttendancePage>
 
   Widget _buildLoadingScreen(String message) {
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFF1e3c72),
-            Color(0xFF2a5298),
-          ],
-        ),
-      ),
+      color: AppColors.primary,
       child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
               strokeWidth: 3,
             ),
             const SpaceHeight(20),
             Text(
               message,
               style: GoogleFonts.poppins(
-                color: Colors.white,
+                color: AppColors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
@@ -306,8 +275,8 @@ class _CameraViewState extends State<CameraViewAttendancePage>
                       value: _currentZoomLevel,
                       min: _minAvailableZoom,
                       max: _maxAvailableZoom,
-                      activeColor: Colors.white,
-                      inactiveColor: Colors.white30,
+                      activeColor: AppColors.primary,
+                      inactiveColor: AppColors.white.withOpacity(0.3),
                       onChanged: (value) async {
                         setState(() {
                           _currentZoomLevel = value;
@@ -319,7 +288,7 @@ class _CameraViewState extends State<CameraViewAttendancePage>
                   Container(
                     width: 50,
                     decoration: BoxDecoration(
-                      color: Colors.black54,
+                      color: Colors.black.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(10.0),
                     ),
                     child: Padding(
@@ -327,7 +296,11 @@ class _CameraViewState extends State<CameraViewAttendancePage>
                       child: Center(
                         child: Text(
                           '${_currentZoomLevel.toStringAsFixed(1)}x',
-                          style: const TextStyle(color: Colors.white),
+                          style: GoogleFonts.poppins(
+                            color: AppColors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
@@ -354,29 +327,12 @@ class _CameraViewState extends State<CameraViewAttendancePage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: _isWaitingForBlink
-              ? [
-                  const Color(0xFF4CAF50).withAlpha((0.9 * 255).round()),
-                  const Color(0xFF45A049).withAlpha((0.9 * 255).round()),
-                ]
-              : [
-                  const Color(0xFF1e3c72).withAlpha((0.9 * 255).round()),
-                  const Color(0xFF2a5298).withAlpha((0.9 * 255).round()),
-                ],
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.black.withOpacity(0.7),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withAlpha((0.3 * 255).round()),
-          width: 2,
+          color: Colors.white.withOpacity(0.2),
+          width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha((0.3 * 255).round()),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -388,16 +344,20 @@ class _CameraViewState extends State<CameraViewAttendancePage>
                 scale: _isWaitingForBlink ? _pulseAnimation.value : 1.0,
                 child: Container(
                   width: 60,
-                  height: 30,
+                  height: 60,
                   decoration: BoxDecoration(
-                    color: Colors.white.withAlpha((0.2 * 255).round()),
+                    color: _isWaitingForBlink
+                        ? (_didCloseEyes
+                            ? AppColors.warning.withOpacity(0.2)
+                            : AppColors.success.withOpacity(0.2))
+                        : AppColors.white.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     _didCloseEyes
                         ? Icons.visibility_off_rounded
                         : Icons.visibility_rounded,
-                    color: Colors.white,
+                    color: AppColors.white,
                     size: 32,
                   ),
                 ),
@@ -412,7 +372,7 @@ class _CameraViewState extends State<CameraViewAttendancePage>
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.poppins(
-              color: Colors.white,
+              color: AppColors.white,
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -427,8 +387,8 @@ class _CameraViewState extends State<CameraViewAttendancePage>
                 height: 8,
                 decoration: BoxDecoration(
                   color: _isWaitingForBlink
-                      ? (_didCloseEyes ? Colors.orange : Colors.green)
-                      : Colors.grey,
+                      ? (_didCloseEyes ? AppColors.warning : AppColors.success)
+                      : AppColors.grey,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -438,7 +398,7 @@ class _CameraViewState extends State<CameraViewAttendancePage>
                     ? (_didCloseEyes ? 'Mendeteksi...' : 'Siap')
                     : 'Posisikan wajah',
                 style: GoogleFonts.poppins(
-                  color: Colors.white.withAlpha((0.8 * 255).round()),
+                  color: AppColors.white.withOpacity(0.8),
                   fontSize: 12,
                   fontWeight: FontWeight.w400,
                 ),

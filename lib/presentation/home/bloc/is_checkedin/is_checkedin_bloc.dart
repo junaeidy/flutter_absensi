@@ -21,6 +21,8 @@ class IsCheckedinBloc extends Bloc<IsCheckedinEvent, IsCheckedinState> {
         (r) => emit(_Success(AbsentStatus(
           isCheckedin: r.$1,
           isCheckedout: r.$2,
+          timeIn: r.$3,
+          timeOut: r.$4,
         ))),
       );
     });
